@@ -6,1585 +6,208 @@
 <meta name="theme-color" content="#05060b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="description" content="밤의 서재 — 새벽 02:13, 밀실 미스터리 인터랙티브 소설">
-<title>밤의 서재 — 02:13</title>
-<link rel="preload" as="image" href="images/title-rain-night.webp" fetchpriority="high">
-<link rel="preload" as="image" href="images/prologue-rooftop.webp">
+<meta name="description" content="밤의 서재 — 다섯 권의 인터랙티브 소설. 선택이 결말을 바꿉니다.">
+<title>밤의 서재 — 다섯 권의 밤</title>
 <style>
 :root{
-  --fg:#eae8f2; --dim:#9b98ad; --line:rgba(255,255,255,.12); --accent:#8ea6ff; --danger:#ff5b6e;
+  --fg:#eceaf3; --dim:#8d8a9f; --faint:#5d5a6e; --line:rgba(255,255,255,.10);
+  --gold:#c9b48a; --accent:#8ea6ff;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-html,body{margin:0;padding:0;height:100%;background:#05060b;color:var(--fg);
-  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","AppleSDGothicNeo-Regular","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
-  -webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased;overscroll-behavior:none;}
-body{overflow:hidden;touch-action:manipulation;}
-#app{position:fixed;inset:0;display:flex;flex-direction:column;
-  padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);
-  padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);}
+html,body{margin:0;padding:0;background:#05060b;color:var(--fg);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+  -webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased;}
+body{min-height:100%;overscroll-behavior-y:none;}
+.serif{font-family:"AppleMyungjo","Nanum Myeongjo","Apple SD Gothic Neo",serif;}
 
-/* ---------- background ---------- */
-#bg{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;
-  background:#080a12;transition:background 1200ms ease;}
-#bg .g1,#bg .g2{position:absolute;border-radius:50%;will-change:transform,opacity;
-  opacity:.85;transition:opacity 1400ms ease,background 1400ms ease;}
-#bg .g1{width:78vmax;height:78vmax;left:-28vmax;top:-30vmax;
-  background:radial-gradient(circle,rgba(60,80,175,.34),rgba(0,0,0,0) 64%);
-  animation:drift1 27s ease-in-out infinite alternate;}
-#bg .g2{width:70vmax;height:70vmax;right:-26vmax;bottom:-24vmax;
-  background:radial-gradient(circle,rgba(120,70,165,.26),rgba(0,0,0,0) 64%);
-  animation:drift2 33s ease-in-out infinite alternate;}
-@keyframes drift1{0%{transform:translate3d(0,0,0) scale(1)}100%{transform:translate3d(6vmax,4vmax,0) scale(1.12)}}
-@keyframes drift2{0%{transform:translate3d(0,0,0) scale(1.05)}100%{transform:translate3d(-5vmax,-4vmax,0) scale(1)}}
-#dust{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;}
-#dust i{position:absolute;width:2px;height:2px;border-radius:50%;background:rgba(255,255,255,.35);
-  animation:float linear infinite;}
-@keyframes float{0%{transform:translate3d(0,110vh,0);opacity:0}
-  10%{opacity:.55}90%{opacity:.35}100%{transform:translate3d(18px,-12vh,0);opacity:0}}
+/* background */
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:#05060b;}
+#bg .glow{position:absolute;border-radius:50%;filter:blur(10px);opacity:.8;}
+#bg .a{width:100vmax;height:100vmax;left:-40vmax;top:-52vmax;
+  background:radial-gradient(circle,rgba(52,66,138,.30),rgba(0,0,0,0) 62%);animation:dr1 34s ease-in-out infinite alternate;}
+#bg .b{width:86vmax;height:86vmax;right:-40vmax;bottom:-40vmax;
+  background:radial-gradient(circle,rgba(104,62,120,.22),rgba(0,0,0,0) 62%);animation:dr2 41s ease-in-out infinite alternate;}
+#bg .c{position:absolute;inset:0;
+  background:radial-gradient(120% 80% at 50% 0%,rgba(0,0,0,0) 30%,rgba(5,6,11,.85) 100%);}
+#bg .grain{position:absolute;inset:0;opacity:.05;mix-blend-mode:screen;
+  background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.6) 0 1px,rgba(0,0,0,0) 1px 3px);}
+@keyframes dr1{0%{transform:translate3d(0,0,0)}100%{transform:translate3d(4vmax,3vmax,0)}}
+@keyframes dr2{0%{transform:translate3d(0,0,0)}100%{transform:translate3d(-4vmax,-3vmax,0)}}
 
-/* ---------- hud ---------- */
-#hud{position:relative;z-index:4;flex:0 0 auto;padding:8px 14px 6px;
-  background:linear-gradient(180deg,rgba(5,6,11,.92),rgba(5,6,11,0));}
-.hudTop{display:flex;align-items:center;gap:8px;}
-#chBadge{font-size:11.5px;letter-spacing:.4px;color:#cfd2e6;font-weight:600;
-  background:rgba(255,255,255,.07);border:1px solid var(--line);padding:5px 9px;border-radius:999px;white-space:nowrap;}
-#clock{font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums;letter-spacing:.5px;white-space:nowrap;}
-.hudSp{flex:1;}
-.hbtn{appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.06);color:#dfe2f0;
-  font-size:13px;line-height:1;padding:7px 9px;border-radius:11px;font-family:inherit;min-width:34px;
-  display:inline-flex;align-items:center;justify-content:center;gap:3px;}
-.hbtn:active{background:rgba(255,255,255,.16);}
-.hbtn b{font-size:11px;color:var(--accent);font-weight:700;}
-.tWrap{display:flex;align-items:center;gap:7px;margin-top:7px;}
-.tLabel{font-size:10px;color:#8f8ca2;letter-spacing:1px;}
-.tBar{flex:1;height:4px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden;}
-#tFill{display:block;height:100%;width:20%;border-radius:99px;
-  background:linear-gradient(90deg,#5f7bff,#a06bff);transition:width .55s cubic-bezier(.2,.7,.3,1),background .5s;}
-#tFill.hot{background:linear-gradient(90deg,#ff8a4c,#ff3b5c);animation:pulse 1.5s ease-in-out infinite;}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+#wrap{position:relative;z-index:1;max-width:720px;margin:0 auto;
+  padding:calc(26px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right))
+          calc(30px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left));}
 
-/* ---------- stage ---------- */
-#stage{position:relative;z-index:2;flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;
-  padding:10px 20px 14px;-webkit-user-select:none;user-select:none;}
-#textbox{max-width:640px;margin:0 auto;}
-p.line{margin:0 0 13px;font-size:17px;line-height:1.92;letter-spacing:-.25px;color:#e8e6f1;
-  animation:fadeUp .38s ease both;word-break:keep-all;overflow-wrap:break-word;}
-p.line.dlg{color:#cdd6ff;}
-p.line.nar{color:#b9b6c9;font-size:15.5px;font-style:normal;}
-p.line.sys{color:#8f8ca2;font-size:14px;letter-spacing:.2px;border-left:2px solid rgba(142,166,255,.5);padding-left:10px;}
-@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
-#hint{text-align:center;font-size:11.5px;color:#6f6c80;padding:6px 0 2px;letter-spacing:.4px;
-  animation:blink 2.4s ease-in-out infinite;}
-@keyframes blink{0%,100%{opacity:.35}50%{opacity:.85}}
+/* header */
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:38px;}
+.brand{display:flex;flex-direction:column;gap:7px;}
+.brand .mark{font-size:12px;letter-spacing:5px;color:var(--gold);opacity:.9;}
+.brand .est{font-size:9.5px;letter-spacing:2.4px;color:var(--faint);}
+.total{text-align:right;font-size:10px;letter-spacing:1.6px;color:var(--faint);padding-top:2px;}
+.total b{color:var(--fg);font-size:15px;letter-spacing:0;font-variant-numeric:tabular-nums;}
+.total i{display:block;font-style:normal;margin-top:4px;color:var(--faint);}
 
-/* ---------- scene illustration ---------- */
-#art{position:relative;z-index:3;flex:0 0 auto;width:min(calc(100% - 30px),560px);max-height:24vh;
-  aspect-ratio:16/9;margin:0 auto 8px;border-radius:14px;overflow:hidden;
-  background:#0a0c14;border:1px solid rgba(255,255,255,.10);box-shadow:0 10px 30px rgba(0,0,0,.5);
-  isolation:isolate;-webkit-backface-visibility:hidden;backface-visibility:hidden;}
-#art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 42%;
-  opacity:0;transition:opacity 780ms ease;pointer-events:none;-webkit-user-drag:none;
-  -webkit-backface-visibility:hidden;backface-visibility:hidden;transform:translateZ(0);}
-#art img.on{opacity:1;}
-#art .tint{position:absolute;inset:0;z-index:2;pointer-events:none;
-  transition:background 1200ms ease,opacity 1200ms ease;
-  background:linear-gradient(180deg,rgba(5,6,11,0) 52%,rgba(5,6,11,.62));}
-#art .tint.hot{background:linear-gradient(180deg,rgba(70,0,10,.16) 0%,rgba(5,6,11,.66) 100%);}
-#art .tint.dawn{background:linear-gradient(180deg,rgba(255,186,110,.06) 0%,rgba(5,6,11,.55) 100%);}
-@media (max-height:640px){ #art{width:min(calc(100% - 60px),320px);max-height:20vh;margin-bottom:6px;} }
-
-/* ---------- choices ---------- */
-#choices{position:relative;z-index:4;flex:0 0 auto;padding:6px 14px calc(12px + env(safe-area-inset-bottom));
-  display:flex;flex-direction:column;gap:8px;max-height:48vh;overflow-y:auto;-webkit-overflow-scrolling:touch;
-  background:linear-gradient(180deg,rgba(5,6,11,0),rgba(5,6,11,.55) 40%);}
-button.ch{appearance:none;width:100%;text-align:left;font-family:inherit;
-  display:flex;align-items:center;gap:10px;
-  padding:14px 15px;min-height:52px;font-size:15.5px;line-height:1.45;letter-spacing:-.2px;
-  color:#e6e5f2;background:rgba(255,255,255,.055);border:1px solid var(--line);border-radius:15px;
-  animation:fadeUp .3s ease both;transition:transform .12s ease,background .18s ease,border-color .18s ease;
-  word-break:keep-all;}
-button.ch:active{transform:scale(.985);background:rgba(255,255,255,.14);border-color:rgba(160,180,255,.55);}
-button.ch .n{flex:0 0 auto;width:20px;height:20px;border-radius:50%;font-size:11px;font-weight:700;
-  display:flex;align-items:center;justify-content:center;color:#aab6ff;background:rgba(142,166,255,.14);
-  border:1px solid rgba(142,166,255,.28);}
-button.ch.small{font-size:14px;min-height:46px;padding:11px 13px;opacity:.92;}
-button.ch.danger{border-color:rgba(255,91,110,.35);color:#ffd3d8;}
-button.ch.good{border-color:rgba(120,220,180,.3);}
-button.ch.pin{position:sticky;bottom:0;z-index:2;background:rgba(48,17,23,.95);border-color:rgba(255,91,110,.55);
-  box-shadow:0 -8px 18px rgba(0,0,0,.45);}
-
-/* ---------- overlays ---------- */
-.overlay{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;
-  background:rgba(4,5,10,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
-  padding:calc(18px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));}
-.overlay.on{display:flex;}
-.ovHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
-.ovTitle{font-size:15px;font-weight:700;letter-spacing:.3px;color:#e9e8f4;}
-.ovBody{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;}
-.closeX{appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.06);color:#dfe2f0;
-  font-size:16px;width:36px;height:36px;border-radius:50%;font-family:inherit;}
-
-/* items */
-.item{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:9px;
-  background:rgba(255,255,255,.035);}
-.item h4{margin:0 0 5px;font-size:14px;color:#cfd8ff;letter-spacing:-.1px;}
-.item p{margin:0;font-size:13px;line-height:1.65;color:#a9a6bb;word-break:keep-all;}
-.empty{color:#6f6c80;font-size:14px;text-align:center;padding:34px 0;}
-
-/* ending */
-#endCard{position:fixed;inset:0;z-index:40;display:none;flex-direction:column;align-items:center;
-  justify-content:center;text-align:center;padding:26px;background-color:#04050a;
-  background-image:radial-gradient(circle at 50% 35%,rgba(40,45,90,.6),rgba(3,4,8,.99) 70%);}
-#endCard.on{display:flex;animation:fadeIn .9s ease both;}
-@keyframes fadeIn{from{opacity:0}to{opacity:1}}
-#endCard .tag{font-size:11px;letter-spacing:3px;color:#8ea6ff;margin-bottom:14px;}
-#endCard h2{margin:0 0 10px;font-size:26px;letter-spacing:-.5px;line-height:1.35;font-weight:700;}
-#endCard .sub{font-size:13px;color:#9b98ad;margin-bottom:26px;line-height:1.6;}
-#endCard .new{display:inline-block;font-size:11px;letter-spacing:1px;color:#12131c;background:#8ea6ff;
-  padding:3px 9px;border-radius:6px;font-weight:700;margin-bottom:14px;}
-#endCard .btns{display:flex;flex-direction:column;gap:9px;width:100%;max-width:320px;}
-
-/* gallery */
-.eg{display:flex;align-items:center;gap:11px;padding:13px 14px;border:1px solid var(--line);
-  border-radius:13px;margin-bottom:8px;background:rgba(255,255,255,.03);}
-.eg .no{flex:0 0 auto;font-size:11px;color:#8ea6ff;font-weight:700;letter-spacing:.5px;width:26px;}
-.eg .tt{flex:1;font-size:14px;letter-spacing:-.1px;}
-.eg.locked .tt{color:#67647a;letter-spacing:2px;}
-.eg .st{font-size:11px;color:#5f5c70;}
-
-/* title */
-#title{position:fixed;inset:0;z-index:35;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  text-align:center;padding:30px calc(22px + env(safe-area-inset-left)) calc(30px + env(safe-area-inset-bottom));
-  background-color:#05060b;
-  background-image:radial-gradient(circle at 50% 30%,rgba(30,35,80,.85),rgba(3,4,8,.99) 68%);}
-#title.off{display:none;}
-#title .tbg{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;}
-#title .tbg img{width:100%;height:100%;object-fit:cover;object-position:50% 44%;display:block;
-  opacity:.9;filter:saturate(.98) contrast(1.02);
-  animation:titleKB 30s ease-in-out infinite alternate;will-change:transform;}
-@keyframes titleKB{0%{transform:scale(1.05) translate3d(0,0,0)}100%{transform:scale(1.15) translate3d(0,-1.6%,0)}}
-#title .tbg:after{content:'';position:absolute;inset:0;
-  background:linear-gradient(180deg,rgba(5,6,11,.34) 0%,rgba(5,6,11,.58) 45%,rgba(5,6,11,.92) 100%);}
-#title>*{position:relative;z-index:1;}
-#title .foot{z-index:1;}
-#title .kicker{font-size:10.5px;letter-spacing:4px;color:#7986c9;margin-bottom:16px;}
-#title h1{margin:0;font-size:40px;letter-spacing:-1.2px;line-height:1.16;font-weight:700;
-  background:linear-gradient(180deg,#ffffff,#a9b1d8);-webkit-background-clip:text;background-clip:text;
+/* hero */
+.hero{margin-bottom:34px;}
+.hero .rule{width:38px;height:1px;background:var(--gold);opacity:.6;margin-bottom:20px;}
+.hero h1{margin:0 0 14px;font-family:"AppleMyungjo","Nanum Myeongjo",serif;
+  font-size:34px;line-height:1.28;letter-spacing:-.6px;font-weight:400;
+  background:linear-gradient(180deg,#ffffff,#b9bcd4);-webkit-background-clip:text;background-clip:text;
   -webkit-text-fill-color:transparent;}
-#title .time{font-size:13px;color:#8f9ad0;letter-spacing:6px;margin-top:12px;font-variant-numeric:tabular-nums;}
-#title .desc{font-size:13.5px;color:#8e8ba3;line-height:1.85;margin:22px 0 30px;max-width:300px;letter-spacing:-.2px;}
-#title .btns{display:flex;flex-direction:column;gap:10px;width:100%;max-width:290px;}
-#title .foot{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));font-size:10.5px;color:#4e4b5e;letter-spacing:.5px;}
-.btnMain{appearance:none;font-family:inherit;font-size:16px;font-weight:600;letter-spacing:-.2px;
-  padding:16px 18px;border-radius:15px;border:1px solid rgba(142,166,255,.4);
-  background:linear-gradient(180deg,rgba(142,166,255,.22),rgba(142,166,255,.08));color:#eef0ff;}
-.btnMain:active{transform:scale(.985);}
-.btnSub{appearance:none;font-family:inherit;font-size:14.5px;padding:14px 18px;border-radius:14px;
-  border:1px solid var(--line);background:rgba(255,255,255,.05);color:#cfd2e6;}
-.btnSub:active{background:rgba(255,255,255,.13);}
-.btnSub:disabled{opacity:.35;}
+.hero p{margin:0;font-size:13px;line-height:1.95;color:var(--dim);letter-spacing:-.1px;}
 
-/* chapter card */
-#chapCard{position:fixed;inset:0;z-index:25;display:none;align-items:center;justify-content:center;
-  pointer-events:none;background:rgba(3,4,8,.92);}
-#chapCard.on{display:flex;animation:chap 1500ms ease forwards;}
-#chapCard div{font-size:22px;letter-spacing:2px;color:#d6dbf5;font-weight:600;}
-@keyframes chap{0%{opacity:0}18%{opacity:1}72%{opacity:1}100%{opacity:0}}
+/* shelf */
+#shelf{display:flex;flex-direction:column;border-top:1px solid var(--line);}
+.book{appearance:none;font-family:inherit;text-align:left;color:inherit;cursor:pointer;
+  display:flex;gap:16px;align-items:stretch;width:100%;
+  padding:20px 4px 20px 0;border:0;border-bottom:1px solid var(--line);background:transparent;
+  position:relative;transition:background .25s ease,transform .18s ease;}
+.book:active{background:rgba(255,255,255,.035);transform:scale(.995);}
+.book .spine{position:absolute;left:-20px;top:18px;bottom:18px;width:2px;border-radius:2px;
+  background:var(--c,#8ea6ff);opacity:.55;}
+.book .cover{position:relative;flex:0 0 118px;height:66px;border-radius:7px;overflow:hidden;
+  background:#0b0d15;border:1px solid rgba(255,255,255,.09);box-shadow:0 6px 18px rgba(0,0,0,.55);}
+.book .cover img{width:100%;height:100%;object-fit:cover;display:block;opacity:.94;
+  transition:opacity .3s ease,transform .6s ease;}
+.book:active .cover img{opacity:1;transform:scale(1.04);}
+.book .cover .no{position:absolute;left:6px;bottom:5px;font-size:9px;letter-spacing:1px;color:#fff;
+  opacity:.85;text-shadow:0 1px 4px rgba(0,0,0,.9);font-variant-numeric:tabular-nums;}
+.book .meta{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:5px;}
+.book .genre{font-size:9.5px;letter-spacing:2.2px;color: var(--c,#8ea6ff);opacity:.85;}
+.book .tt{font-family:"AppleMyungjo","Nanum Myeongjo",serif;font-size:19px;line-height:1.35;
+  letter-spacing:-.3px;color:#f0eef7;word-break:keep-all;}
+.book .sb{font-size:10px;letter-spacing:2.6px;color:var(--faint);margin-top:-1px;}
+.book .hook{font-size:12px;line-height:1.6;color:#8f8ca2;margin-top:3px;word-break:keep-all;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.book .foot{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:10px;color:var(--faint);letter-spacing:.6px;}
+.book .dots{letter-spacing:2px;color:var(--c,#8ea6ff);opacity:.85;font-size:8px;}
+.book .dots .off{color:#2b2a38;}
+.book .cont{color:#e6dcc4;border:1px solid rgba(201,180,138,.4);border-radius:999px;
+  padding:2px 8px;font-size:9px;letter-spacing:1px;}
+.book .new{color:#12131c;background:var(--gold);border-radius:999px;padding:2px 7px;font-size:9px;font-weight:700;letter-spacing:.6px;}
+.book .rt{color:#9aa0b8;border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:2px 7px;font-size:9px;letter-spacing:.6px;}
 
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(110px + env(safe-area-inset-bottom));
-  z-index:45;background:rgba(20,22,34,.96);border:1px solid rgba(142,166,255,.35);color:#dbe1ff;
-  font-size:13px;padding:9px 15px;border-radius:999px;pointer-events:none;opacity:0;transition:opacity .3s,transform .3s;}
-.toast.on{opacity:1;transform:translateX(-50%) translateY(-6px);}
+/* footer */
+.foot{margin-top:30px;font-size:10.5px;line-height:1.9;color:#4e4b5e;letter-spacing:.4px;text-align:center;}
+.foot .gold{color:#8a7c5e;}
 
+/* loading skeleton */
+.sk{height:106px;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:20px 0;}
+.sk i{display:block;background:rgba(255,255,255,.045);border-radius:6px;animation:sh 1.6s ease-in-out infinite;}
+.sk .c{width:118px;height:66px;}
+.sk .l{flex:1;height:14px;margin-left:16px;max-width:240px;}
+@keyframes sh{0%,100%{opacity:.5}50%{opacity:1}}
+
+@media (max-width:400px){
+  .hero h1{font-size:29px;}
+  .book .cover{flex-basis:96px;height:54px;}
+  .book .tt{font-size:17px;}
+  .book{gap:13px;}
+}
 @media (prefers-reduced-motion: reduce){
   *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;}
 }
 </style>
 </head>
 <body>
-<div id="app">
-  <div id="bg"><span class="g1"></span><span class="g2"></span></div>
-  <div id="dust"></div>
+<div id="bg"><span class="glow a"></span><span class="glow b"></span><span class="c"></span><span class="grain"></span></div>
 
-  <header id="hud">
-    <div class="hudTop">
-      <span id="chBadge">제1장</span>
-      <span id="clock">00:47</span>
-      <span class="hudSp"></span>
-      <button class="hbtn" id="btnItems" aria-label="단서 보기">📎<b id="itemCount">0</b></button>
-      <button class="hbtn" id="btnMute" aria-label="소리 켜기/끄기">🔈</button>
-      <button class="hbtn" id="btnMenu" aria-label="메뉴">☰</button>
+<div id="wrap">
+  <div class="top">
+    <div class="brand">
+      <span class="mark">밤 의 서 재</span>
+      <span class="est">INTERACTIVE NOVEL LIBRARY</span>
     </div>
-    <div class="tWrap">
-      <span class="tLabel">긴장</span>
-      <div class="tBar"><i id="tFill"></i></div>
-    </div>
-  </header>
-
-  <div id="art"><img id="artA" src="images/title-rain-night.webp" alt="" decoding="async"><img id="artB" src="images/title-rain-night.webp" alt="" decoding="async"><div class="tint" id="artTint"></div></div>
-
-  <main id="stage"><div id="textbox"></div></main>
-  <div id="choices"></div>
-</div>
-
-<div id="title">
-  <div class="tbg"><img src="images/title-rain-night.webp" alt="" decoding="async" fetchpriority="high"></div>
-  <div class="kicker">INTERACTIVE MYSTERY</div>
-  <h1>밤의 서재</h1>
-  <div class="time">02 : 13</div>
-  <div class="desc">2년 전, 이 자리에서 누군가 죽었다.<br>새벽 두 시 십삼 분, 불이 꺼지고<br>한 사람이 사라졌다.</div>
-  <div class="btns">
-    <button class="btnMain" id="btnStart">처음부터 시작</button>
-    <button class="btnSub" id="btnContinue" disabled>이어서 하기</button>
-    <button class="btnSub" id="btnGallery">엔딩 도감 <span id="galCount">0/7</span></button>
+    <div class="total"><b id="totalEnd">0</b>/<span id="totalMax">0</span><i>엔딩 수집</i></div>
   </div>
-  <div class="foot">모든 선택은 저장됩니다 · 소리를 켜고 하시길 권합니다</div>
-</div>
 
-<div class="overlay" id="ovItems">
-  <div class="ovHead"><div class="ovTitle">모은 단서</div><button class="closeX" data-close>✕</button></div>
-  <div class="ovBody" id="itemList"></div>
-</div>
+  <div class="hero">
+    <div class="rule"></div>
+    <h1>다섯 권의 밤</h1>
+    <p>한 권을 골라, 밤을 넘기세요.<br>모든 선택은 저장되고, 결말은 다섯 갈래로 갈라집니다.</p>
+  </div>
 
-<div class="overlay" id="ovMenu">
-  <div class="ovHead"><div class="ovTitle">메뉴</div><button class="closeX" data-close>✕</button></div>
-  <div class="ovBody">
-    <button class="ch" id="mResume"><span class="n">▶</span>계속하기</button>
-    <button class="ch" id="mGallery"><span class="n">✦</span>엔딩 도감 보기</button>
-    <button class="ch small" id="mMute"><span class="n">♪</span>소리 끄기 / 켜기</button>
-    <button class="ch small danger" id="mRestart"><span class="n">↺</span>처음부터 다시 하기</button>
+  <div id="shelf">
+    <div class="sk"><i class="c"></i><i class="l"></i></div>
+    <div class="sk"><i class="c"></i><i class="l"></i></div>
+    <div class="sk"><i class="c"></i><i class="l"></i></div>
+  </div>
+
+  <div class="foot">
+    <span class="gold">밤의 서재</span> · 다섯 권의 이야기<br>
+    진행 상황과 엔딩 도감은 이 기기에만 저장됩니다.
   </div>
 </div>
 
-<div class="overlay" id="ovGallery">
-  <div class="ovHead"><div class="ovTitle">엔딩 도감 <span id="galCount2" style="color:#8ea6ff"></span></div><button class="closeX" data-close>✕</button></div>
-  <div class="ovBody" id="galList"></div>
-</div>
-
-<div id="endCard">
-  <div class="tag" id="endTag">ENDING 1 / 7</div>
-  <div class="new" id="endNew">NEW</div>
-  <h2 id="endTitle">엔딩</h2>
-  <div class="sub" id="endSub"></div>
-  <div class="btns">
-    <button class="btnMain" id="endGallery">엔딩 도감 보기</button>
-    <button class="btnSub" id="endRestart">처음부터 다시 하기</button>
-  </div>
-</div>
-
-<div id="chapCard"><div id="chapText"></div></div>
-<div class="toast" id="toast"></div>
-
-<script>
-/* ==== STORY ==== */
-const ITEMS = {
-"추모글":{name:"추모글",short:"2년 전, 이 자리에서",desc:"서가 옆 게시판의 바랜 A4. 「윤서야, 이제 그만 아파해.」 아래에 2024. 12. 01. 카페 이름이 '밤의 서재'가 된 것도 그해 겨울이다."},
-"빈자리":{name:"빈자리",short:"쏟아진 커피와 발자국",desc:"정전 직후 구석 자리. 커피가 쏟아지고 검은 수첩이 사라졌다. 노트가 있던 자리에 손가락으로 눌린 자국, 그리고 젖은 발자국 하나."},
-"깨진폰":{name:"깨진 휴대폰",short:"화장실 세면대 위",desc:"화장실 세면대 위에 놓인 휴대폰. 액정이 깨져 있고 전원이 꺼져 있다. 구석의 남자 것이 거의 확실하다."},
-"잠긴문":{name:"잠긴 유리문",short:"ERROR 0x24",desc:"유리문 리더기에 뜬 ERROR 0x24. 안쪽 수동 잠금장치가 올라가 있다. 밖에서는 잠글 수 없는 구조라, 안에서 누군가 잠갔다."},
-"분전함":{name:"분전함",short:"손으로 내린 차단기",desc:"카운터 뒤 분전함. 가장 큰 차단기가 내려가 있고, 손잡이에 흙 묻은 손자국이 셋. 정전으로 자동으로 내려간 게 아니다."},
-"손목":{name:"도현의 손목",short:"새로 긁힌 자국",desc:"김도현의 손목 안쪽에 새로 긁힌 자국. 아까는 없었다. 그리고 목에 걸린 열쇠 하나 — 관리실, 창고, 그리고 아마 옥상."},
-"응급실":{name:"응급실의 기억",short:"두 시간 뒤에 실려 왔다",desc:"서정민의 증언. 2024년 12월 1일 새벽, 윤서(19)가 이 건물에서 떨어져 응급실로 왔다. 발견되기까지 두 시간. 발목에 빨간 리본이 묶여 있었다."},
-"배달":{name:"새벽 배달",short:"쿵, 소리",desc:"최윤의 증언. 2년 전 그날 새벽 두 시, 이 카페에 라면을 배달했다. 내려오는 길에 옥상 쪽에서 둔탁한 소리를 들었다. 실외기 소리인 줄 알았다."},
-"영수증":{name:"벗겨진 영수증",short:"02:05 결제 취소",desc:"게시판 A4 아래에 압정으로 눌린 영수증. 2024. 12. 01. 02:05. 결제 취소. 옆에 손글씨로 「이 시간에 누가 있었나.」"},
-"옥상":{name:"옥상 출입문",short:"잠긴 철제 문",desc:"서가 뒤 계단의 철제 문. 자물쇠가 걸려 있고 문틈으로 바람이 샌다. 문틈으로 난간과, 난간에 묶인 빨간 천 조각이 보인다."},
-"난간":{name:"옥상의 리본",short:"두 번 지어진 매듭",desc:"옥상 난간에 묶인 빨간 리본. 매듭이 두 번 지어져 있다. 누군가 풀지 못하게 그렇게 묶은 것처럼. 배수아는 그날 밤에도 여기 있었다고 했다."},
-"필름":{name:"2년 전 필름",short:"아직 현상하지 않은 사진",desc:"배수아가 건넨 필름 통. 2024년 12월 1일 새벽, 이 카페 창가에서 찍은 것. 그녀는 무서워서 현상하지 않았다고 했다."},
-"문자":{name:"구형 휴대폰",short:"01:47, 윤서의 문자",desc:"알바생 사물함 속 구형 휴대폰. 문자함에 한 통. 「오늘 2시, 옥상에서 기다릴게.」 보낸 사람 윤서, 2024. 12. 01. 새벽 1시 47분."},
-"수첩":{name:"검은 수첩",short:"2년 치 기록",desc:"창고에서 찾은 오만석의 수첩. 날짜와 시간, 이름과 금액. 마지막 장에 「오늘 밤, 사진을 받는다. 그걸로 끝낸다.」 그리고 다른 필체로 「그날 밤, 저는 아래층에 있었습니다.」"},
-"찢긴기록":{name:"찢긴 기록",short:"12.01 / 02:05 / 퇴근",desc:"쓰러진 오만석의 손에 쥐어져 있던 찢긴 표. 12.01, 02:05, 퇴근 기록이라는 글자. 누군가 이 종이를 빼앗으려 했다."},
-"오만석":{name:"쓰러진 남자",short:"창고 바닥, 의식 없음",desc:"창고 바닥에서 발견된 구석 자리의 남자. 머리 뒤쪽 부상, 의식 없음, 맥박은 있다. 서정민이 담요를 덮고 머리를 괴어 주었다."},
-"대화":{name:"들은 대화",short:"그날 밤에도 그랬지",desc:"사물함 쪽에서 들린 도현과 오만석의 대화. 「그만하세요. 2년 됐어요.」 「2년이면 충분하지.」 「그날 밤에도 그랬지.」"},
-"가족사진":{name:"사진 한 장",short:"윤서, 고2. 오빠가",desc:"오만석의 사물함에서 나온 사진. 창가에서 웃는 여자애. 뒤에 손글씨로 「윤서, 고2. 오빠가」 그리고 2023. 12. 01."}
-};
-const STORY = {
-
-/* ================= 프롤로그 ================= */
-"cold_open":{"ch":"프롤로그","clock":"01:47","bg":"roof","t":0,
-"lines":[
-"::2024년 12월 1일. 새벽 1시 47분.",
-"옥상은 생각보다 높지 않다. 3층 건물의 옥상이니까. 대신 바람이 세다.",
-"난간에 빨간 리본이 묶여 있다. 누가 오늘 아침에 묶어 놓은 것처럼 새빨갛다.",
-"여자애가 난간에 두 손을 얹고 서 있다. 열아홉. 발목에도 같은 색 리본이 묶여 있다.",
-"휴대폰 화면이 켜져 있다. 보낸 문자 하나. 「오늘 2시, 옥상에서 기다릴게.」",
-"보낸 시간은 1시 47분. 지금 시계도 1시 47분이다. 그녀는 방금 보냈다. 그리고 답장을 기다리고 있다.",
-"*계단 쪽에서 발소리가 난다. 한 사람이 올라오고 있다.*",
-"::2년 뒤, 같은 건물 3층. 불이 꺼진다."
-],
-"choices":[{"t":"계속","to":"start"}]},
-
-/* ================= 제1장 ================= */
-"start":{"ch":"제1장 · 00:47","clock":"00:47","bg":"rain","t":0,
-"lines":[
-"비가 온다.",
-"우산을 접고 유리문을 밀었다. 계단은 좁고, 3층까지 올라가는 동안 발소리가 이상하게 크게 울린다.",
-"간판은 절반이 나가 있다. '밤의 서'까지는 불이 들어오고, '재'는 꺼져 있다.",
-"「밤의 서재」. 24시간 스터디카페. 내일이 시험이고, 나는 집에서 공부하기 싫어서 여기까지 걸어왔다.",
-"문이 열리자 커피와 종이 냄새가 났다. 벽시계가 00:47을 가리킨다.",
-"*이 밤이 길어질 거라곤, 그때는 몰랐다."
-],
-"choices":[
-{"t":"창가의 빈자리에 앉는다","to":"w1_window"},
-{"t":"구석, 검은 수첩을 펼친 남자 맞은편에 앉는다","to":"w1_corner"},
-{"t":"카운터로 가서 알바생에게 먼저 말을 건다","to":"w1_counter"}
-]},
-
-"w1_window":{"ch":"제1장 · 00:52","clock":"00:52","bg":"rain","t":0,
-"lines":[
-"창가 자리는 유리창에 비가 부딪히는 소리가 제일 가까운 자리다.",
-"두 번째 의자에 여자애가 앉아 있다. 이어폰도 없이, 그냥 창밖을 보고 있다. 책은 펼쳐진 채로 한 시간째 같은 쪽인 것 같다.",
-"내가 앉자 그애가 아주 잠깐 고개를 돌린다. 눈이 마주친다.",
-"「...비 많이 오네요.」",
-"말할 것처럼 말하지 않는 말투. 나는 뭐라고 대답했는지 기억이 안 난다. 아마 '네'라고 했을 거다.",
-"그애 앞에 필름 카메라가 놓여 있다. 오래된, 은색이 벗겨진 카메라."
-],
-"set":["met_sua"],
-"choices":[{"t":"계속","to":"c1_common"}]},
-
-"w1_corner":{"ch":"제1장 · 00:53","clock":"00:53","bg":"rain","t":0,
-"lines":[
-"구석 자리의 남자는 이 카페에서 가장 어두운 곳에 앉아 있다.",
-"나이는 마흔 후반쯤. 깨끗한 와이셔츠, 구겨진 넥타이는 풀어 놓았다. 앞에는 커피 한 잔과 검은 손노트.",
-"노트가 두껍다. 모서리가 닳아서 둥글다. 몇 년을 들고 다닌 물건의 모양이다.",
-"내가 마주 앉자 남자가 고개를 든다. 놀란 눈이 아니라, 재는 눈이다.",
-"「학생. 여기 자주 와?」",
-"「...오늘 처음이요.」",
-"「그래.」 남자가 다시 노트로 눈을 떨군다. 「여기, 밤에 오면 조용해서 좋아. 대신 이상한 게 많지.」",
-"*그 말이 무슨 뜻인지, 나는 두 시간 뒤에 알게 된다."
-],
-"set":["met_man"],
-"choices":[{"t":"계속","to":"c1_common"}]},
-
-"w1_counter":{"ch":"제1장 · 00:54","clock":"00:54","bg":"rain","t":0,
-"lines":[
-"카운터에는 젊은 남자가 있다. 이름표에 김도현. 스물일곱쯤. 손이 크고, 손등에 난 상처가 오래된 흉터처럼 보인다.",
-"「학생, 오늘 밤새요?」",
-"「네. 시험이 내일이라.」",
-"「그럼 창가 쪽은 비 오는 소리 때문에 집중 안 돼요. 서가 옆이 조용해요.」",
-"말투는 무뚝뚝한데 티켓을 눌러 주는 손이 이상하게 정확하다. 목에 걸린 은색 목걸이가 작게 부딪힌다. 열쇠 하나가 달려 있다.",
-"「이거요? 관리실이랑 창고 열쇠. 알바가 다 들고 있어야 해서.」 설명을 안 물었는데 먼저 말한다. 조금 웃겼다."
-],
-"set":["met_dohyun"],
-"choices":[{"t":"계속","to":"c1_common"}]},
-
-"c1_common":{"ch":"제1장 · 01:10","clock":"01:10","bg":"rain","t":0,
-"lines":[
-"자리를 잡고 노트북을 열었다. 십오 분 뒤, 노트북 화면은 아직 잠금 화면이다.",
-"카운터 옆 테이블, 패딩을 걸친 여자가 컵을 내려놓는다. 유니폼 위에 걸친 이름표가 보인다. 서정민.",
-"「세 잔째. 이러다 여기서 자면 진짜 웃기겠다.」 혼잣말을 크게 한다. 옆자리에 들으라는 뜻일 거다.",
-"그때 문이 벌컥 열린다. 비를 맞은 남자가 헬멧을 들고 들어온다. 「아 씨, 진짜 물폭탄이네. 사장님, 라면 하나만!」 배달 기사인가 보다.",
-"「여기 라면 안 팔아요.」 도현의 대답이 잠깐 늦는다.",
-"「...그럼 커피. 아니, 따뜻한 물. 아무거나요.」",
-"벽시계가 01:10. 사람은 나까지 여섯이다. 창가의 그애, 구석의 남자, 간호사, 배달 기사, 그리고 알바생.",
-"*아직 아무 일도 일어나지 않았다."
-],
-"choices":[
-{"t":"게시판을 살펴본다","to":"c1_board"},
-{"t":"서가 뒤에서 들리는 말소리를 엿듣는다","to":"c1_argue"},
-{"t":"그냥 노트북을 켜고 앉아 있는다","to":"c1_rain"}
-]},
-
-"c1_argue":{"ch":"제1장 · 01:52","clock":"01:52","bg":"rain","t":4,
-"lines":[
-"서가 뒤, 사물함 쪽에서 낮은 목소리가 들린다. 도현이다. 그리고 구석의 남자.",
-"「그만하세요. 2년 됐어요.」",
-"「2년이면 충분하지.」 남자의 목소리는 담담하다. 「나는 매일 밤 여기 앉아 있어. 네가 이 문을 열어 줄 때마다.」",
-"「저는 그냥 알바예요.」",
-"「그래. 그냥 알바.」 남자가 웃는 소리. 「그날 밤에도 그랬지.」",
-"사물함 문이 닫히는 소리. 나는 서가 뒤로 물러섰다. 심장이 이상하게 뛴다.",
-"*두 사람 사이에 무슨 일이 있었는지, 나는 아직 모른다. 하지만 '그날 밤'이라는 말이 귓가에 남았다.*"
-],
-"items":["대화"],
-"choices":[{"t":"계속","to":"c1_rain"}]},
-
-"c1_board":{"ch":"제1장 · 01:26","clock":"01:26","bg":"rain","t":2,
-"lines":[
-"서가 옆에 낡은 코르크 게시판이 있다. 압정으로 뚫린 자국이 수십 개인데, 정작 붙어 있는 건 두 장뿐이다.",
-"하나는 알바 구인 공고. 다른 하나는 A4 한 장. 컬러 프린트인데 비를 맞은 것처럼 번져 있다.",
-"「윤서야, 이제 그만 아파해.」",
-"아래에 작은 글씨로 날짜가 있다. 2024. 12. 01.",
-"이 카페 이름이 '밤의 서재'가 된 건 그해 겨울이다. 현수막을 걸었던 자국이 유리에 아직 남아 있다.",
-"「그거 누가 붙인 거예요?」 도현에게 물으려는데, 등 뒤에서 목소리가 먼저 온다.",
-"「...그런 거 보면 안 좋아요.」 창가의 그애가 어느새 옆에 서 있다. 손에 든 필름 카메라를 내려다보고 있다. 「여기, 원래 좀 그래요.」"
-],
-"items":["추모글"],
-"choices":[{"t":"계속","to":"c1_rain"}]},
-
-"c1_rain":{"ch":"제1장 · 02:02","clock":"02:02","bg":"rain","t":0,
-"lines":[
-"비가 세졌다. 창에 부딪히는 소리가 초침처럼 규칙적이다.",
-"배달 기사 최윤은 젖은 패딩을 의자에 걸치고, 따뜻한 물을 두 손으로 감싸고 있다. 「이거 다 마시면 갈 거예요. 진짜.」 벌써 삼십 분째다.",
-"간호사 서정민은 고개를 끄덕이며 잠들었다. 세 번째 커피는 식어 있다.",
-"구석의 남자가 일어난다. 검은 수첩을 안고 사물함 쪽으로 간다. 열쇠 꺼내는 소리, 사물함 문 닫히는 소리.",
-"「잠깐만요, 손님. 사물함엔 귀중품 넣으시면...」 도현이 말하다가 멈춘다. 남자가 뭐라고 했는지 내 자리에선 안 들린다.",
-"나는 노트북을 덮었다. 한 시간 반 동안 필기한 건 세 줄이다.",
-"*그리고, 02:13.*",
-"*꺼졌다.*"
-],
-"choices":[{"t":"계속","to":"b2_blackout"}]},
-
-/* ================= 제2장 ================= */
-"b2_blackout":{"ch":"제2장 · 02:13","clock":"02:13","bg":"danger","t":8,"sfx":"thud",
-"lines":[
-"형광등이. 모니터가. 커피 머신의 작은 초록 불까지. 한꺼번에.",
-"정전이다.",
-"3초인지 30초인지 모를 정적이 지나간다. 그 사이 아무도 숨을 쉬지 않는 것 같다.",
-"*그리고 비명이 들린다.*",
-"짧고, 목이 찢어지는 듯한. 여자 목소리."
-],
-"choices":[
-{"t":"그 자리에서 얼어붙는다","to":"b2_still"},
-{"t":"비명이 난 쪽으로 달려간다","to":"b2_scream"},
-{"t":"휴대폰 손전등부터 켠다","to":"b2_phone"}
-]},
-
-"b2_still":{"ch":"제2장 · 02:14","clock":"02:14","bg":"danger","t":4,
-"lines":[
-"몸이 먼저 굳었다. 무릎이 테이블에 부딪히고, 컵이 넘어지는 소리가 어둠 속에서 유난히 크다.",
-"어둠 속에서 누가 빠르게 지나간다. 옷 스치는 소리. 발소리 두어 번. 그뿐이다.",
-"「다들 자리에 계세요!」 도현의 목소리. 어디에 있는지 알 수 없다. 「분전함 볼게요. 잠깐만!」",
-"그리고 비상등이 켜진다. 붉은 빛이 천장을 따라 하나씩 켜진다. 마치 누가 손뼉을 천천히 치는 것처럼."
-],
-"choices":[{"t":"계속","to":"b2_light"}]},
-
-"b2_scream":{"ch":"제2장 · 02:15","clock":"02:15","bg":"danger","t":8,
-"lines":[
-"나는 의자에서 일어나 어둠 속으로 뛰었다. 책상 모서리에 허벅지를 부딪쳤고, 그 고통이 오히려 방향을 알려 줬다.",
-"화장실 앞. 비명은 여기서 났다.",
-"누군가와 정면으로 부딪힌다. 작은 체구, 젖은 손. 「...으, 누구야.」 간호사 서정민이다. 목소리가 떨린다.",
-"「저요, 학생이요. 아까 창가에 있던.」",
-"「비명... 비명 들었어. 화장실 문이 잠겨 있었어. 안에서 누가...」",
-"화장실 문은 지금 열려 있다. 안은 비어 있다. 거울 앞에 물이 흥건하고, 세면대 위에 누군가의 휴대폰이 놓여 있다. 화면이 깨져 있다.",
-"「이거, 아까 그 남자 손님 거 아니야?」 정민이 휴대폰을 집으려다 손을 멈춘다. 전원이 꺼져 있다."
-],
-"items":["깨진폰"],
-"choices":[{"t":"계속","to":"b2_light"}]},
-
-"b2_phone":{"ch":"제2장 · 02:15","clock":"02:15","bg":"danger","t":8,
-"lines":[
-"손전등을 켠다. 흰 빛이 어둠을 잘라낸다. 연기처럼 떠 있는 먼지.",
-"빛이 먼저 닿은 곳은 구석 자리다.",
-"커피가 쏟아졌다. 의자는 돌아가 있고, 테이블 위엔 검은 노트가 없다.",
-"노트가 있던 자리에 손가락으로 눌린 자국. 그리고 아주 작은, 젖은 발자국 하나.",
-"「거기 누구야?」 등 뒤에서 목소리. 창가의 그애가 손전등을 들고 서 있다. 「...아저씨가 없어졌어요.」"
-],
-"items":["빈자리"],
-"choices":[{"t":"계속","to":"b2_light"}]},
-
-"b2_light":{"ch":"제2장 · 02:19","clock":"02:19","bg":"cold","t":0,
-"lines":[
-"비상등이 붉다. 세상이 전부 붉은색으로 바뀐 것 같다.",
-"카운터 쪽에서 도현이 뛰어온다. 「분전함은 정상이에요. 차단기가... 아, 아니에요. 다들 괜찮아요?」",
-"말끝이 이상하게 꼬였다. 지금은 신경 쓸 겨를이 없다.",
-"벽시계는 멈췄다. 하지만 내 휴대폰은 02:19를 가리킨다.",
-"사람을 센다. 나. 창가의 그애. 간호사. 배달 기사. 알바생.",
-"*그리고 구석의 남자가 없다.*"
-],
-"choices":[{"t":"계속","to":"b2_door"}]},
-
-"b2_door":{"ch":"제2장 · 02:26","clock":"02:26","bg":"cold","t":4,"sfx":"door",
-"lines":[
-"유리문 쪽으로 갔다. 리더기에 빨간 글씨가 떠 있다. ERROR 0x24.",
-"「이거 그냥 잠긴 거 아니에요?」 최윤이 문을 밀어 본다. 안 열린다.",
-"「전자식은 정전되면 자동으로 열려야 해요. 안전 규정이 그래요.」 도현이 말한다. 「이건... 안쪽 수동 잠금이 올라간 거예요. 밖에서 못 잠그는 구조인데.」",
-"「그럼 안에서 누가 잠갔다는 거야?」 정민의 목소리가 한 톤 낮아진다.",
-"유리문 너머 계단은 어둡다. 문 앞 우산꽂이에 젖은 우산 하나가 기울어져 넘어져 있다."
-],
-"items":["잠긴문"],
-"choices":[{"t":"계속","to":"b2_count"}]},
-
-"b2_count":{"ch":"제2장 · 02:35","clock":"02:35","bg":"cold","t":6,
-"lines":[
-"서가 옆, 사람들이 둥글게 모였다. 붉은 비상등 아래 다섯 개의 그림자.",
-"「일단 정리해요.」 간호사 정민이 먼저 입을 연다. 병원에서 사람 다루는 게 몸에 밴 사람의 말투다. 「구석에 앉아 있던 남자 손님. 삼십 분 전까지 거기 있었어요. 노트를 들고 사물함 쪽으로 갔고. 지금 없어요.」",
-"「사물함 쪽은 잠가 뒀어요. 새벽엔 제가 안 열어요.」 도현이 말한다.",
-"「그럼 그 안에 계신 거 아니야?」",
-"「...열어 볼까요?」",
-"다들 나를 본다. 왜 나를 보는지 모르겠다. 이 중에 아무도 여기 책임자가 아니고, 나는 그냥 시험공부하러 온 고등학생인데.",
-"「아, 저...」 배달 기사 최윤이 손을 든다. 「저 도망갈게요... 아니, 도망가고 싶은 게 아니라.」"
-],
-"choices":[{"t":"계속","to":"h3_hub"}]},
-
-/* ================= 제3장 ================= */
-"h3_hub":{"ch":"제3장 · 03:00","clock":"03:00","bg":"cold","t":4,
-"lines":[
-"「새벽 여섯 시까지, 우리 이 안에 갇혀 있어요.」 정민이 말했다. 「문이 안에서 잠겼고, 남자 한 명이 사라졌어요. 전화는...」",
-"휴대폰을 든다. 신호 한 칸. 119는 연결되지 않는다. 최윤도 화면을 보여 준다. 똑같다. 「여기 원래 전파 잘 안 터져요. 3층인데 이상하게.」",
-"「경찰이 올 때까지 기다리는 게 맞아요.」 정민의 말은 합리적이다. 그런데 그 합리적인 말이 왜 이렇게 무서운지.",
-"도현이 창고 쪽을 본다. 손에 든 목걸이 열쇠를 만지작거린다.",
-"나는 노트북을 등지고 일어섰다. 다섯 명 중 누군가는, 지금 내 뒤에 서 있다."
-],
-"again":[
-"아직 밤은 끝나지 않았다. 새벽 여섯 시에 이 문이 열린다. 그전에, 누군가는 말해야 한다."
-],
-"choices":[
-{"t":"김도현에게 묻는다 — 사물함과 열쇠","to":"q3_dohyun","once":true,"inv":1},
-{"t":"서정민에게 묻는다 — 2년 전의 기억","to":"q3_jeongmin","once":true,"inv":1},
-{"t":"최윤에게 묻는다 — 이 건물에 왜 왔나","to":"q3_choiyun","once":true,"inv":1},
-{"t":"창가의 그애에게 말을 건다","to":"q3_sua","once":true,"inv":1},
-{"t":"분전함을 확인한다","to":"q3_breaker","once":true,"inv":1},
-{"t":"창고(사물함실)를 연다","to":"q3_storage","once":true,"inv":1},
-{"t":"게시판을 다시 본다","to":"q3_board","once":true,"inv":1},
-{"t":"옥상 출입문을 확인한다","to":"q3_roof","once":true,"inv":1},
-{"t":"도현의 열쇠를 빌려 옥상에 올라간다","to":"f4_roof","once":true,"inv":1,"when":function(s){return s.items.indexOf("손목")>=0;}},
-{"t":"배수아에게 2년 전 사진을 보여 달라고 한다","to":"f4_sua","once":true,"inv":1,"when":function(s){return !!s.flags.sua_trust;}},
-{"t":"도현의 사물함을 살펴본다","to":"f4_phone","once":true,"inv":1,"when":function(s){return !!s.flags.i4;}},
-{"t":"창고를 다시 뒤진다","to":"f4_storage","once":true,"inv":1,"when":function(s){return !!s.flags.om_found;}},
-{"t":"구석 남자의 사물함을 열어 본다","to":"q3_bag","once":true,"inv":1},
-{"t":"비상구 창문을 확인한다","to":"q3_window","once":true,"inv":1},
-{"t":"잠깐 벽에 기대어 숨을 고른다","to":"h3_breath"},
-{"t":"이제, 지목한다","to":"e5_gather","cls":"danger pin"}
-]},
-
-"h3_breath":{"ch":"제3장 · 03:00","clock":"03:02","bg":"cold","t":-14,
-"lines":[
-"벽에 등을 대고 앉았다. 등이 차갑다. 그 차가움이 이상하게 머리를 맑게 한다.",
-"숨을 네 번 세어 들이쉬고, 여섯 번 세어 내쉰다. 간호사가 어디서 들었는지, 아까 그런 말을 했다. 「공황 올 때 이렇게 해.」",
-"떨리는 손이 조금 가라앉는다.",
-"*아직 아무것도 확실하지 않다. 그러니까, 아직 할 수 있는 게 있다.*"
-],
-"choices":[{"t":"다시 일어선다","to":"@hub"}]},
-
-"q3_breaker":{"ch":"제3장 · 03:08","clock":"03:08","bg":"cold","t":6,
-"lines":[
-"분전함은 카운터 뒤, 작은 철제 문 안에 있다. 문은 잠겨 있지 않다.",
-"차단기 스위치가 아래로 내려가 있다. 열두 개 중 가장 큰 것. 이 카페 전체 전원.",
-"「이거... 손으로 내린 거 아니에요?」 내가 문을 닫으며 말했다. 도현이 내 어깨 너머로 들여다본다.",
-"「정전되면 자동으로 내려가요. 안전장치가...」",
-"「그런데 이거, 올라가 있던 게 아니라 내려가 있잖아요.」 정민이 손전등을 비춘다. 「그리고 여기, 손자국.」",
-"스위치 손잡이에 흙 묻은 손가락 자국이 있다. 셋. 엄지와 검지와, 다른 하나.",
-"도현이 아무 말도 하지 않는다. 그의 손이 목걸이 열쇠를 쥐고 있다."
-],
-"items":["분전함"],
-"choices":[{"t":"돌아간다","to":"@hub"}]},
-
-"q3_storage":{"ch":"제3장 · 03:16","clock":"03:16","bg":"danger","t":12,
-"lines":[
-"도현이 창고 문을 연다. 열쇠가 잘 맞는다.",
-"좁은 방이다. 청소도구, 종이박스, 오래된 의자들. 형광등이 없어서 손전등 빛이 벽을 천천히 훑는다.",
-"*그리고, 바닥에 남자가 쓰러져 있다.*",
-"구석의 남자. 검은 노트를 안고 있던. 눈은 감겨 있고 입술이 파랗다. 머리 뒤쪽에서 희미하게, 아주 조금, 붉은 것이 번져 있다.",
-"「뛰어나와! 다들 비켜!」 정민이 제일 먼저 움직였다. 무릎을 꿇고 목의 맥을 짚는다. 「살아 있어. 의식은 없고... 머리 부상. 이거 어디 부딪힌 거야.」",
-"창고 안에 노트는 없다. 대신 남자의 오른손에 종이 한 장이 쥐어져 있다. 찢어진 조각. 인쇄된 표의 일부다.",
-"「12.01 ... 02:05 ... 퇴근 기록 ...」 도현이 빛을 비춰 준다. 그의 목소리가 아주 조금 이상하다."
-],
-"items":["오만석","찢긴기록"],
-"set":["om_found"],
-"choices":[{"t":"돌아간다","to":"@hub"}]},
-
-"q3_dohyun":{"ch":"제3장 · 03:24","clock":"03:24","bg":"cold","t":6,
-"lines":[
-"도현은 카운터에 기대어 서 있다. 붉은 빛 속에서 그의 얼굴은 절반이 그림자다.",
-"「아까, 분전함이 정상이라면서요.」",
-"「정상은 아니었어요. 그냥... 사람들 놀랄까 봐.」",
-"「목걸이 열쇠, 관리실이랑 창고 거라고 했죠. 옥상 열쇠도 있어요?」",
-"도현이 대답하기까지 한 박자. 「...옥상은 원래 안 올라가요. 비 오면 미끄러워서.」",
-"「제가 물어본 건 열쇠가 있냐는 거예요.」",
-"「있어요.」 그는 목걸이를 손에 쥔다. 손등에 난 흉터가 비상등 빛을 받아 하얗게 보인다. 손목 안쪽에, 새로 긁힌 자국이 있다. 아까는 없었던 것 같은데."
-],
-"items":["손목"],
-"choices":[{"t":"돌아간다","to":"@hub"}]},
-
-"q3_jeongmin":{"ch":"제3장 · 03:30","clock":"03:30","bg":"cold","t":6,
-"lines":[
-"정민은 식은 커피를 들고 창가에 서 있다. 「나, 여기 처음 와요. 진짜요.」 내가 다가가기도 전에 말한다.",
-"「2년 전에도요?」",
-"그녀가 돌아본다. 「...왜 그렇게 물어요?」",
-"「게시판에 그런 게 붙어 있어서.」",
-"정민은 오래 침묵한다. 「2년 전 12월 1일. 나 그날 응급실 야간이었어.」 그녀가 말을 고른다. 「이름이 윤서였어. 열아홉. 이 건물에서 떨어져서 실려 왔어.」",
-"「...실려 왔어요?」",
-"「두 시간 뒤에. 누가 발견했는지도 모른 채로. 새벽 세 시 넘어서.」 정민이 컵을 내려놓는다. 「그때 내가 받은 사람이야. 아직도 기억나. 발목에 빨간 리본이 묶여 있었어.」"
-],
-"items":["응급실"],
-"choices":[{"t":"돌아간다","to":"@hub"}]},
-
-"q3_choiyun":{"ch":"제3장 · 03:34","clock":"03:34","bg":"cold","t":6,
-"lines":[
-"최윤은 구석에 앉아 헬멧을 무릎에 올려놓고 있다. 「저, 진짜 아무것도 아니에요. 저 배달 왔던 거예요.」",
-"「알아요. 라면 안 팔아서 커피 마시고 있는 거.」",
-"「...근데 저, 여기 와 본 적 있어요.」 그가 조금 망설인다. 「2년 전에도. 이 건물 3층, 이 카페에 배달 왔었어요. 새벽 두 시쯤.」",
-"「그때 여기 사람 있어요?」",
-"「한 명 있었어요. 어두운 데 앉아서 책 보는 사람. 문 열어 주고 라면 받아서... 아, 그리고.」 최윤이 손가락을 튕긴다. 「옥상에서 뭐 떨어지는 소리 들었어요. 내가 라면 들고 내려오는데, '쿵' 소리. 그냥 비 맞은 에어컨 실외기인 줄 알았어요.」"
-],
-"items":["배달"],
-"choices":[{"t":"돌아간다","to":"@hub"}]},
-
-"q3_sua":{"ch":"제3장 · 03:40","clock":"03:40","bg":"cold","t":2,
-"lines":[
-"창가의 그애는 여전히 창밖을 보고 있다. 비는 조금 약해졌다.",
-"「이름이 뭐예요?」 내가 물었다. 「아까, 인사만 했잖아요.」",
-"「배수아.」 그녀가 대답한다. 「그리고 여기, 계속 앉아 있을 거예요. 창가 자리는... 원래 제 자리라서.」",
-"그녀의 손이 필름 카메라 위에 있다. 「그 카메라, 필름이에요?」",
-"「네.」",
-"「뭐 찍어요?」",
-"배수아가 처음으로 나를 똑바로 본다. 「비 오는 밤.」 그녀가 말한다. 「2년 동안, 같은 자리에서.」"
-],
-"choices":[
-{"t":"사진을 보여 달라고 한다","to":"q3_sua_ask"},
-{"t":"아무것도 묻지 않고 옆에 앉는다","to":"q3_sua_quiet"}
-]},
-
-"q3_sua_ask":{"ch":"제3장 · 03:42","clock":"03:42","bg":"cold","t":5,
-"lines":[
-"「사진, 보여 줄 수 있어요?」",
-"배수아의 손이 카메라를 감싼다. 「안 돼요.」 목소리가 조금 날카롭다. 「아직... 아니, 아무한테도 안 보여 줘요.」",
-"「왜요?」",
-"「그 안에 사람이 찍혀 있으니까.」 그녀가 창밖을 다시 본다. 「어떤 사람은, 사진에 찍히는 걸로도 충분히 다칠 수 있어요.」",
-"*그 말이 이상하게 오래 남았다.*"
-],
-"choices":[{"t":"돌아간다","to":"@hub"}]},
-
-"q3_sua_quiet":{"ch":"제3장 · 03:43","clock":"03:43","bg":"cold","t":-10,
-"lines":[
-"나는 묻지 않았다. 그냥 옆자리에 앉아서 같이 창밖을 봤다. 비가 유리에 부딪히는 소리만 들린다.",
-"오 분쯤 지났을 때, 배수아가 말없이 카메라를 들어 올렸다. 셔터 소리. 찰칵.",
-"「...뭐 찍었어요?」",
-"「당신.」 그녀가 대답한다. 「아까부터 자꾸 뭔가 찾는 얼굴 하고 있어서.」 처음으로 아주 조금 웃는다.",
-"「그거, 나중에 보여 줄 수 있어요?」",
-"「필름 다 쓰면. 두 통 남았어요.」"
-],
-"set":["sua_trust"],
-"choices":[{"t":"돌아간다","to":"@hub"}]},
-
-"q3_board":{"ch":"제3장 · 03:44","clock":"03:44","bg":"cold","t":4,
-"lines":[
-"게시판 앞에 다시 섰다. 「윤서야, 이제 그만 아파해.」",
-"가까이서 보니 A4 아래, 압정으로 눌린 종이가 하나 더 있다. 거의 벗겨져서 글씨가 안 보이는 영수증 같은 것.",
-"손전등을 비춰 본다. 인쇄가 흐릿하지만 숫자는 읽힌다. 2024. 12. 01. 02:05. 결제 취소.",
-"그 옆에 손으로 쓴 글씨. 「이 시간에 누가 있었나.」"
-],
-"items":["영수증"],
-"choices":[{"t":"돌아간다","to":"@hub"}]},
-
-"q3_bag":{"ch":"제3장 · 03:20","clock":"03:20","bg":"cold","t":8,
-"lines":[
-"사물함 열일곱 번. 문이 반쯤 열려 있다. 급하게 닫힌 흔적. 안에는 검은 가방.",
-"지퍼가 비뚤게 채워져 있다. 지갑, 안경집, 그리고 사진 한 장. 테이프로 네 번 붙여 놓은, 오래된 사진.",
-"사진 속에서 여자애가 웃고 있다. 이 카페 창가에서. 뒤에 손글씨가 있다. 「윤서, 고2. 오빠가」",
-"그 아래 아주 작게. 2023. 12. 01.",
-"「...언니야.」 등 뒤에서 목소리가 난다. 배수아다. 그녀가 사진을 보고 있다. 「저 사람, 언니 오빠예요.」",
-"「오빠?」",
-"「2년 동안, 매일 밤 같은 자리에 앉아 있었어요.」 배수아가 아주 낮게 말한다. 「나 저 사람 얼굴을, 사진으로만 알아요.」"
-],
-"items":["가족사진"],
-"set":["knows_brother"],
-"choices":[{"t":"사진을 챙겨 돌아간다","to":"@hub"}]},
-
-"q3_window":{"ch":"제3장 · 03:52","clock":"03:52","bg":"cold","t":-6,
-"lines":[
-"「여기 창문 열리는데요?」 최윤이 창가 쪽 비상구 창을 밀고 있다. 옆 건물 지붕이 가깝다.",
-"「그거 안 열려요. 나사로 막아 놨어요.」 도현이 멀리서 말한다.",
-"정말 안 열린다. 유리에 오래된 손자국이 겹겹이 껴 있다. 누군가 오래, 이 창을 두드렸던 것처럼.",
-"「...뭐야, 저기.」 최윤이 유리를 가리킨다. 비 내리는 골목, 검은 우산 하나가 서 있다. 움직이지 않는다.",
-"「사람이에요?」",
-"「비 오는데 왜 서 있어.」 최윤의 목소리가 작아진다.",
-"오 분 뒤, 그 우산이 천천히 움직인다. 오토바이 엔진 소리. 최윤이 헐떡이며 웃는다. 「아 씨, 저거 박 형이에요. 새벽 배달만 하는 형. 대기하면서 저러고 서 있어요.」",
-"*심장이 내려앉은 게 부끄러워졌다. 적어도 하나는, 무섭지 않을 수도 있다는 뜻이니까.*"
-],
-"choices":[{"t":"돌아간다","to":"@hub"}]},
-
-"q3_roof":{"ch":"제3장 · 03:48","clock":"03:48","bg":"cold","t":8,
-"lines":[
-"3층 위로 올라가는 계단은 서가 뒤에 숨어 있다. '직원 외 출입금지' 팻말.",
-"문은 철제다. 손잡이에 자물쇠가 걸려 있고, 문틈으로 바람이 새어 들어온다. 비 냄새.",
-"손전등을 문틈에 비춘다. 계단 위, 아주 좁은 각도로 무언가 보인다. 난간. 그리고 난간에 묶인 것 같은, 빨간 천 조각.",
-"「거기 뭐가 있어요?」 등 뒤의 목소리에 심장이 내려앉는다. 배수아다.",
-"「...옥상.」",
-"배수아가 잠깐 숨을 삼킨다. 「2년 전에도, 저 문은 잠겨 있었어요.」 그녀가 말한다. 「그날 밤에.」"
-],
-"items":["옥상"],
-"choices":[{"t":"돌아간다","to":"@hub"}]},
-
-/* ================= 제4장 ================= */
-"f4_start":{"ch":"제4장 · 04:02","clock":"04:02","bg":"cold","t":6,
-"lines":[
-"휴대폰이 진동한다. 119 문자다. 「신고 접수. 출동 예정. 현재 다른 사건 출동 중으로 30분 이상 지연될 수 있습니다.」",
-"삼십 분. 그리고 새벽 여섯 시에 이 문은 열린다.",
-"경찰이 오면 어떻게 될까. 정전, 실종, 머리에 상처. 그들은 아마 이렇게 말할 거다. 사고. 전기 문제.",
-"*2년 전에도, 누군가 이렇게 말했을 것이다. 사고. 스스로 뛰어내린 거라고.*",
-"「학생.」 도현이 부른다. 「잠깐, 얘기 좀 해요.」"
-],
-"choices":[{"t":"도현을 따라간다","to":"f4_dohyun"},{"t":"무시하고 조사를 계속한다","to":"@hub"}]},
-
-"f4_dohyun":{"ch":"제4장 · 04:10","clock":"04:10","bg":"cold","t":10,
-"lines":[
-"창고 옆, 서가 뒤. 사람들 눈이 닿지 않는 곳. 도현이 목소리를 낮춘다.",
-"「학생은 아까, 분전함 봤죠. 손자국도 봤고.」",
-"「...네.」",
-"「나 그거, 내가 내린 거 아니에요.」 그는 숨을 고른다. 「근데 내가 내렸다고 하면, 사람들이 믿을까요? 알바가 관리실 열쇠를 들고 있으니까.」",
-"「왜 저한테 이걸 말해요?」",
-"「학생이 제일... 아니.」 도현이 말을 삼킨다. 「그냥, 오늘 밤에 한 명은 내 편이었으면 해서.」",
-"그의 손목에 난 긁힌 자국이 붉다. 그는 그것을 가리지 않는다."
-],
-"choices":[
-{"t":"「뭘 덮자는 거예요?」","to":"f4_offer"},
-{"t":"「지금, 여기서 진실을 말해요.」","to":"f4_press","t2":12},
-{"t":"아무 말 없이 자리를 뜬다","to":"@hub"}
-]},
-
-"f4_offer":{"ch":"제4장 · 04:14","clock":"04:14","bg":"danger","t":8,
-"lines":[
-"「사진 한 통이랑, 노트 한 권.」 도현이 말한다. 「그거 없으면 아무도 모를 거야. 2년 전에도 아무도 몰랐고.」",
-"「...사진이 뭔데요.」",
-"「학생이 그걸 알면, 이제 못 돌아가요.」 그가 아주 작게 웃는다. 「그러니까 그냥, 아무것도 못 봤다고 해. 새벽 여섯 시에 문 열리면, 다 끝나. 나는 여기 계속 있을 거고.」",
-"「당신은 계속 여기 있으면서, 매일 밤 이 카페에 앉아 있는 사람을 볼 거예요.」 내가 말했다. 그 말이 도현의 얼굴에 박혔다."
-],
-"choices":[
-{"t":"「...알겠어요. 아무것도 못 봤어요.」","to":"en_bad3","cls":"danger"},
-{"t":"「싫어요. 당신이 무슨 짓을 했든, 오늘 밤에 끝내요.」","to":"f4_refuse","cls":"good"}
-]},
-
-"f4_press":{"ch":"제4장 · 04:12","clock":"04:12","bg":"danger","t":0,
-"lines":[
-"「지금, 여기서 진실을 말해요.」 내 목소리가 생각보다 컸다. 서가 뒤에서 누군가 숨을 멈추는 소리가 들린다.",
-"도현이 나를 오래 본다. 그리고 고개를 젓는다. 「말하면, 뭐가 달라져요?」",
-"「그 사람은 아직 살아 있어요.」 내가 말했다. 「적어도 지금은.」",
-"도현의 표정이 처음으로 흔들린다. 아주 잠깐, 아주 작게.",
-"「...조사해요.」 그가 돌아서며 말한다. 「학생이 그렇게까지 알고 싶으면. 대신, 나중에 후회하지 말고.」"
-],
-"choices":[{"t":"조사를 계속한다","to":"@hub"}]},
-
-"f4_refuse":{"ch":"제4장 · 04:16","clock":"04:16","bg":"cold","t":6,
-"lines":[
-"「싫어요.」",
-"도현이 나를 오래 본다. 화내지 않는다. 그게 오히려 더 무서웠다.",
-"「...그래.」 그가 말한다. 「그럼, 어디까지 갈 수 있는지 봐.」",
-"그가 카운터로 돌아간다. 등을 보이며 마지막으로 한마디. 「아, 그리고. 창고 열쇠, 이제 안 빌려줄 거예요. 미안.」"
-],
-"choices":[{"t":"조사를 계속한다","to":"@hub"}]},
-
-"f4_roof":{"ch":"제4장 · 04:24","clock":"04:24","bg":"roof","t":14,
-"lines":[
-"도현이 열쇠를 준다. 「오 분만. 비 때문에 미끄러워요.」",
-"옥상 문이 열린다. 바람이 먼저 들어온다. 비는 잦아들었지만 공기는 아직 젖어 있다.",
-"난간까지 세 걸음. 발밑에 고인 물이 신발을 적신다.",
-"난간에 빨간 천이 묶여 있다. 오래된 리본. 매듭이 두 번 지어져 있다. 누군가 풀지 않으려고 그렇게 묶은 것처럼.",
-"「2년 전에도, 여기 있었어요.」 배수아의 목소리가 계단 아래에서 들린다. 따라 올라온 것이다. 「저 리본. 그날도 여기 있었어요.」",
-"「그날, 여기 있었어요?」",
-"「아래에 있었어요. 창가에.」 그녀가 난간에 손을 얹는다. 「유리에 비친 걸 봤어요. 누가 난간에 서 있는 게.」",
-"「...누가요?」",
-"배수아가 대답하지 않는다. 대신 카메라를 든다. 찰칵."
-],
-"items":["난간"],
-"choices":[{"t":"내려간다","to":"@hub"}]},
-
-"f4_sua":{"ch":"제4장 · 04:40","clock":"04:40","bg":"cold","t":12,
-"lines":[
-"「필름, 두 통 남았다면서요.」",
-"배수아가 카메라를 내려다본다. 「하나는 오늘 밤 거예요. 다른 하나는...」 그녀가 가방에서 필름 통 하나를 꺼낸다. 「2년 전 거예요. 현상 안 했어요. 무서워서.」",
-"「무섭다고요?」",
-"「그날 밤에 찍은 거니까.」",
-"그녀가 오래 망설인다. 「...보여 줄게요. 대신, 약속해요. 이 사진은 경찰한테 먼저 주는 거예요. 아저씨한테 주면 안 돼요. 아저씨는...」 그녀가 말을 자른다.",
-"「아저씨가 누군데요?」",
-"「윤서 언니 오빠예요.」"
-],
-"items":["필름"],
-"choices":[{"t":"필름을 받는다","to":"@hub"}]},
-
-"f4_phone":{"ch":"제4장 · 04:46","clock":"04:46","bg":"cold","t":12,
-"lines":[
-"카운터 아래, 알바생 사물함. 잠겨 있지 않다. 안에는 전화기 한 대가 있다. 요즘 것보다 두꺼운, 화면이 작은 구형.",
-"「그거 제 거 아니에요.」 도현이 등 뒤에 서 있다. 어느새.",
-"「누구 거예요?」",
-"「...여기 두고 간 사람 거예요.」",
-"전원이 들어온다. 배터리는 3퍼센트. 문자함에 메시지 하나가 남아 있다.",
-"「오늘 2시, 옥상에서 기다릴게.」 보낸 사람: 윤서. 받은 날짜: 2024년 12월 1일. 새벽 1시 47분.",
-"*3퍼센트가 1퍼센트가 된다. 화면이 꺼진다.*"
-],
-"items":["문자"],
-"choices":[{"t":"돌아간다","to":"@hub"}]},
-
-"f4_storage":{"ch":"제4장 · 04:52","clock":"04:52","bg":"danger","t":16,
-"lines":[
-"창고 문을 다시 연다. 오만석은 정민이 옮겨서 서가 옆에 눕혀 두었다. 담요를 덮어 주고, 머리 밑에 책을 괴었다.",
-"창고 바닥을 손전등으로 훑는다. 종이박스 사이, 청소도구 뒤.",
-"*검은 노트가 있다. 반쯤 찢겨서, 표지가 접혀 있다.*",
-"펼친다. 2년 치 기록이다. 날짜, 시간, 이름, 금액. 그리고 어떤 페이지에는 사진이 테이프로 붙어 있다.",
-"마지막 장. 어제 날짜. 한 줄. 「오늘 밤, 사진을 받는다. 그걸로 끝낸다.」",
-"그 아래에는 2년 전 출퇴근 기록지 사본이 접혀 있다. 2024년 12월 1일. 퇴근 시간이 비어 있는 칸이 하나. 이름: 김도현.",
-"그리고 그 칸은, 지금 오만석의 손에 쥐어져 있던 찢긴 종이와 정확히 같은 모양이다.",
-"*도현은 아까 이걸 빼앗으려 했던 거다. 창고에서. 아직 성공하지는 못했고.*"
-],
-"items":["수첩"],
-"choices":[{"t":"노트를 챙겨 돌아간다","to":"@hub"}]},
-
-/* ================= 제5장 ================= */
-"e5_gather":{"ch":"제5장 · 05:00","clock":"05:00","bg":"dawn","t":6,
-"lines":[
-"벽시계는 멈췄고, 내 휴대폰은 05:00을 가리킨다.",
-"내가 입을 열었다. 다들 나를 본다. 고등학생 하나가 새벽 다섯 시에, 어른 넷 앞에서.",
-"「한 명씩, 02시 13분에 어디 있었는지 말해 주세요.」",
-"정민이 먼저 입을 연다. 「화장실 앞. 비명을 듣고 뛰어나왔어.」 그녀의 손에 아직 깨진 휴대폰이 들려 있다.",
-"「저는 구석 자리요.」 최윤이 헬멧을 든다. 「갑자기 꺼지니까 헬멧부터 찾았어요. 습관이라.」",
-"「창가.」 배수아가 짧게 말한다. 「유리에 비친 걸 봤어요.」",
-"「카운터요.」 도현이 말한다. 「분전함 보러 갔어요.」",
-"네 사람의 말이 서로를 조금씩 찌른다. 그리고 그 사이에, 오만석은 아직 눈을 뜨지 않는다."
-],
-"choices":[{"t":"계속","to":"e5_accuse"}]},
-
-"e5_accuse":{"ch":"제5장 · 05:05","clock":"05:05","bg":"dawn","t":5,
-"lines":[
-"「그래서.」 정민이 조용히 묻는다. 「학생은 누가 그랬다고 생각해요?」",
-"*다들 나를 본다. 새벽 여섯 시까지 한 시간도 남지 않았다. 그 안에, 나는 하나를 골라야 한다.*",
-"내가 가진 단서는, 지금 내 머릿속에 있다."
-],
-"choices":[
-{"t":"김도현","to":"e5_reason","cls":"danger"},
-{"t":"서정민","to":"e5_wrong_jeong"},
-{"t":"최윤","to":"e5_wrong_choi"},
-{"t":"배수아","to":"e5_wrong_sua"},
-{"t":"아무도 지목하지 않고 아침을 기다린다","to":"en_sub","cls":"small"}
-]},
-
-"e5_wrong_jeong":{"ch":"제5장 · 05:08","clock":"05:08","bg":"danger","t":10,
-"lines":[
-"「정민 씨요.」",
-"정민이 웃는다. 피곤한 사람의 웃음. 「내가 왜.」",
-"「비명을 들었다면서요. 화장실 문이 잠겨 있었다고. 그런데 문은 열려 있었어요. 그리고 그 휴대폰, 왜 깨져 있었죠?」",
-"「내가 깬 게 아니야.」 정민의 목소리가 낮아진다. 「나는 그냥...」",
-"그때, 서가 뒤에서 발소리가 난다. 도현이 문 쪽으로 걸어가고 있다. 아무도 막지 않는다.",
-"유리문. 잠금장치. 도현의 손이 수동 잠금을 내린다. 문이 열린다. 찬 공기가 들어온다.",
-"「어... 잠깐,」 최윤이 일어선다. 「저 사람 어디 가?」",
-"도현은 돌아보지 않는다. 계단을 내려간다. 우산도 없이."
-],
-"choices":[{"t":"계속","to":"en_bad1"}]},
-
-"e5_wrong_choi":{"ch":"제5장 · 05:08","clock":"05:08","bg":"danger","t":10,
-"lines":[
-"「최윤 씨요.」",
-"최윤이 헬멧을 떨어뜨린다. 「저요? 저 진짜... 저 배달 왔어요!」",
-"「2년 전에도 이 건물에 왔죠. 그날 밤에도.」",
-"「그건... 배달이요! 라면 하나 배달했어요!」 최윤의 목소리가 갈라진다. 「저 옥상 안 갔어요. 저 진짜 안 갔어요.」",
-"그때, 서가 뒤에서 발소리가 난다. 도현이 문 쪽으로 걸어가고 있다.",
-"수동 잠금이 내려가고, 문이 열린다. 찬 공기가 들어온다. 최윤이 소리친다. 「아니, 저 사람 왜 가요? 저 사람!」",
-"도현은 돌아보지 않는다. 계단을 내려간다. 우산도 없이."
-],
-"choices":[{"t":"계속","to":"en_bad1"}]},
-
-"e5_wrong_sua":{"ch":"제5장 · 05:08","clock":"05:08","bg":"danger","t":10,
-"lines":[
-"「배수아... 씨.」",
-"배수아가 나를 본다. 아무 말도 하지 않는다. 그 눈이 제일 무서웠다.",
-"「2년 동안 같은 자리에 앉아 있었죠. 그날도 창가에 있었고. 유리에 비친 걸 봤다면서요.」",
-"「...그래서.」 배수아가 아주 낮게 말한다. 「내가 뭘 했다고요.」",
-"그때, 서가 뒤에서 발소리가 난다. 도현이 문 쪽으로 걸어가고 있다.",
-"수동 잠금이 내려가고, 문이 열린다. 찬 공기가 들어온다. 아무도 막지 않는다.",
-"도현은 돌아보지 않는다. 계단을 내려간다. 우산도 없이. 그리고 배수아가, 나를 한 번 더 본다."
-],
-"choices":[{"t":"계속","to":"en_bad1"}]},
-
-"panic":{"ch":"제5장 · 03:33","clock":"03:33","bg":"danger","t":-42,
-"lines":[
-"심장이 너무 빠르다. 귀에서 피가 지나가는 소리가 난다.",
-"비상등이 눈을 찌른다. 붉은 빛이 좁아지고, 카페가 점점 작아지는 것 같다.",
-"다들 나를 보고 있다. 아무 말도 하지 않는다. 아니, 무슨 말을 하는 것 같은데 하나도 안 들린다.",
-"*숨을. 숨을 쉬어야 한다.*"
-],
-"choices":[
-{"t":"벽을 짚고 숨을 고른다","to":"h3_breath"},
-{"t":"도망치듯 계단으로 뛰어간다","to":"en_bad2","cls":"danger"}
-]},
-
-"e5_reason":{"ch":"제5장 · 05:10","clock":"05:10","bg":"danger","t":10,
-"lines":[
-"「도현 씨요.」",
-"도현이 고개를 든다. 놀라지 않는다. 그게 제일 무서웠다. 놀라지 않는다는 건, 이미 준비했다는 뜻이니까.",
-"「근거가 있어요?」 정민이 조용히 묻는다.",
-"「있어요.」 나는 도현을 본다. 「분전함. 차단기는 손으로 내려져 있었어요. 흙 묻은 손자국이랑 같이. 관리실 열쇠를 가진 사람은 여기 한 명. 그리고 도현 씨 손목에, 새로 긁힌 자국.」",
-"도현이 자기 손목을 내려다본다. 처음으로, 아주 작게 웃는다.",
-"「그건 내가 내린 거 맞아요.」 그가 말한다. 「근데 왜 내렸는지는, 학생이 맞혀야죠.」",
-"*그래. 그게 마지막 문이다.*"
-],
-"choices":[
-{"t":"「돈 때문이에요. 수첩에 협박할 만한 게 있었죠.」","to":"e5_reason_money"},
-{"t":"「그날 밤, 그녀는 아직 살아 있었어요.」","to":"e5_reason_true","cls":"good"},
-{"t":"「당신이 밀었어요. 윤서를.」","to":"e5_reason_push"}
-]},
-
-"e5_reason_true":{"ch":"제5장 · 05:12","clock":"05:12","bg":"dawn","t":8,
-"lines":[
-"내가 말을 꺼내자, 카페가 조용해진다. 빗소리도 멈춘 것 같다.",
-"「2년 전 12월 1일. 새벽 두 시. 윤서는 옥상에 있었어요. 누군가한테 문자를 보냈고, 그 사람은 올라갔어요.」",
-"「그리고 그녀는 떨어졌어요. 그런데 바로 죽지 않았어요.」 나는 숨을 고른다. 「정민 씨가 말했어요. 두 시간 뒤에 실려 왔다고. 그 두 시간 동안, 누군가는 아래층에 있었어요.」",
-"도현의 얼굴에서 웃음이 지워진다.",
-"「신고만 했어도. 119에 전화 한 통만 했어도.」 내 목소리가 떨린다. 「그 사람은 살았을 수도 있어요.」",
-"도현이 아주 오랫동안 아무 말도 하지 않는다. 비상등이 붉게 깜빡인다. 한 번. 두 번.",
-"「...잡으려고 했어요.」 그가 말한다. 목소리가 갈라진다. 「손을 잡았는데, 손이 젖어 있어서.」"
-],
-"set":["confession"],
-"choices":[{"t":"계속","to":"e5_proof"}]},
-
-"e5_reason_money":{"ch":"제5장 · 05:12","clock":"05:12","bg":"danger","t":10,
-"lines":[
-"「돈이요?」 도현이 어이없다는 얼굴을 한다. 「학생, 나 알바예요.」",
-"「수첩에 뭐가 있었는데요.」",
-"「...」 도현이 눈을 내리깐다. 「그건, 학생이 상상하는 그런 게 아니에요.」",
-"그가 고개를 젓는다. 「근거가 틀렸어요. 다시 생각해 봐요. 시간은 없어요.」"
-],
-"choices":[{"t":"계속","to":"e5_proof"}]},
-
-"e5_reason_push":{"ch":"제5장 · 05:12","clock":"05:12","bg":"danger","t":10,
-"lines":[
-"「당신이 밀었어요.」",
-"도현의 눈이 커진다. 그리고 천천히, 고개를 젓는다. 「아니요.」 목소리가 낮다. 「내가 밀었으면, 내가 지금 여기 서서 이렇게 말하고 있겠어요?」",
-"「그럼 왜 도망쳤어요.」",
-"「도망친 게 아니에요.」 그는 손을 내려다본다. 「...아니, 도망친 게 맞네요. 그날 밤에도, 오늘도.」"
-],
-"choices":[{"t":"계속","to":"e5_proof"}]},
-
-"e5_proof":{"ch":"제5장 · 05:16","clock":"05:16","bg":"danger","t":6,
-"lines":[
-"「증거를 대봐요.」 도현이 말한다. 「학생이 말하는 게 맞다면, 학생 손에 뭐가 있겠죠.」",
-"*내가 가진 것들. 손안에 쥔 것들. 이걸 내밀면 오늘 밤이 끝난다. 아니면, 아무것도 아니게 된다.*"
-],
-"proof":true},
-
-"e5_true_photo":{"ch":"제5장 · 05:20","clock":"05:20","bg":"dawn","t":0,
-"lines":[
-"「이거요.」 나는 필름 통을 테이블에 올려놓는다. 「2년 전 12월 1일 새벽, 이 카페 창가에서 찍은 필름이에요. 현상하면 나올 거예요. 유리창에 비친, 옥상으로 올라가는 사람.」",
-"배수아가 일어선다. 「...언니가 그날 나한테 전화했어요.」 그녀의 목소리가 무너진다. 「나 여기 있다고. 근데 나 그때 열아홉이고, 무서워서... 그냥, 필름을 쓰고 있었어요. 사진을 찍으면 뭐라도 남을 것 같아서.」",
-"도현이 필름 통을 본다. 아주 오래.",
-"「...현상해요.」 그가 말한다. 「그 사진, 나도 봐야겠어요.」"
-],
-"choices":[
-{"t":"도현에게 수첩을 넘겨받아, 오만석에게 건넨다","to":"en_true"},
-{"t":"필름은 배수아에게 맡긴다","to":"en_hidden","when":function(s){return !!s.flags.sua_trust;},"cls":"good"}
-]},
-
-"e5_true_note":{"ch":"제5장 · 05:20","clock":"05:20","bg":"dawn","t":0,
-"lines":[
-"「이거요.」 나는 검은 수첩을 테이블에 올려놓는다. 「창고에 있었어요. 2년 치 기록이에요. 그리고 마지막 장에.」",
-"출퇴근 기록지 사본을 펼쳐 놓는다. 2024년 12월 1일. 이름: 김도현. 퇴근 시간 칸은 비어 있고, 종이가 찢긴 자리가 그대로 보인다.",
-"도현이 자기 이름을 본다. 그의 얼굴에서 표정이 날아간다.",
-"「이게 왜 찢겨 있어요.」 정민이 묻는다. 아무도 대답하지 않는다. 오만석의 손에 쥐어져 있던 찢긴 종이가, 테이블 위에서 대답을 기다리고 있다.",
-"「...언제부터 알고 있었어.」 도현의 목소리가 갈라진다.",
-"「그 사람은 2년 동안 이걸 가지고 다녔어요.」 내가 말했다. 「당신이 선택할 때까지.」"
-],
-"choices":[{"t":"계속","to":"en_true"}]},
-
-"e5_good":{"ch":"제5장 · 05:20","clock":"05:20","bg":"danger","t":0,
-"lines":[
-"내가 내민 것을, 도현이 오래 본다.",
-"그리고 고개를 젓는다. 실망하지 않는다. 그게 제일 나빴다. 실망할 자격도 없다는 얼굴.",
-"「그거, 그걸로는 아무것도 못 해요.」 조용히 말한다. 「필름은 현상해야 하고, 문자는 배터리가 없어요. 그리고 수첩은, 내가 아니라고 하면 그만이에요.」",
-"「...알아요.」 내가 말한다. 「그래도 알아요.」",
-"도현이 나를 본다. 처음으로, 아주 조금 놀란 얼굴."
-],
-"choices":[{"t":"계속","to":"en_good"}]},
-
-/* ================= 엔딩 ================= */
-"en_true":{"ch":"엔딩","clock":"06:00","bg":"dawn","t":-20,"end":"END_TRUE",
-"lines":[
-"도현이 무릎을 꿇는다. 쓰러진 오만석 앞에서. 「미안합니다.」 그가 말한다. 「그날, 제가 신고했어야 했어요.」",
-"오만석이 그때 눈을 뜬다. 정확히는, 눈을 뜨고 있었을지도 모른다. 아주 작게, 손가락이 움직인다.",
-"새벽 여섯 시, 문이 열린다. 경찰이 온다. 도현은 도망치지 않는다.",
-"두 달 뒤, 신문에 작은 기사가 하나 난다. 「2년 전 고등학생 사망 사건, 재수사 착수.」 기사에는 이름이 없다.",
-"나는 그 신문을 오려서 게시판에 붙였다. 압정 하나로. 배수아가 찍은 사진이 옆에 붙어 있었다. 비 오는 밤의 창가.",
-"「이제 그만 아파해.」라는 문장은 이번엔 내가 쓴 게 아니다. 오만석이 썼다."
-],
-"choices":[]},
-
-"en_hidden":{"ch":"엔딩","clock":"06:00","bg":"dawn","t":-20,"end":"END_HIDDEN",
-"lines":[
-"「저는 이거, 배수아한테 맡길게요.」",
-"필름 통을 건넨다. 배수아가 그것을 두 손으로 받는다. 「...왜 나한테?」",
-"「당신이 2년 동안 찍었으니까요. 그리고 처음부터 알고 있었으니까. 이 사진은 당신 거예요.」",
-"배수아는 한참 필름 통을 들여다본다. 그리고 도현을 본다. 도현은 아무 말도 하지 않는다.",
-"3주 뒤, 사진이 현상된다. 창가 유리에 비친 남자의 뒷모습. 계단을 오르는 발. 그리고 난간 앞에서 멈춘 순간.",
-"그 사진은 사건을 다시 연다. 경찰은 도현을 부르고, 도현은 자백한다. 오만석은 그 사진을 액자에 넣지 않는다. 대신 필름 통을 서랍에 넣어 둔다.",
-"배수아는 그 뒤로도 창가에 앉는다. 카메라는 계속 필름이다. 어느 밤, 그녀가 나에게 말한다. 「나, 이제 다른 것도 찍어 볼까 봐.」"
-],
-"choices":[]},
-
-"en_good":{"ch":"엔딩","clock":"06:00","bg":"dawn","t":0,"end":"END_GOOD",
-"lines":[
-"경찰이 온다. 도현은 아무것도 부인하지 않지만, 아무것도 인정하지도 않는다.",
-"오만석은 병원으로 간다. 사건은 보류된다. 담당 형사가 내게 말한다. 「학생, 나쁘지 않았어. 근데 증거가 없으면, 세상은 안 움직여.」",
-"봄이 되기 전에 도현은 그만둔다. 카페는 다른 알바를 구한다.",
-"나는 그에게서 사과를 듣지 못했다. 대신 배수아에게서 사진 한 장을 받았다. 비 오는 창가, 그 옆에 선 사람.",
-"*가끔 생각한다. 그 밤에 내가 한 시간만 더 일찍 움직였으면, 뭐가 달라졌을까.*"
-],
-"choices":[]},
-
-"en_bad1":{"ch":"엔딩","clock":"05:22","bg":"cold","t":0,"end":"END_BAD1",
-"lines":[
-"내가 지목한 사람은 아무 말도 하지 않았다. 아니, 아무 말도 하지 못했다. 도현이 이미 계단을 내려가고 있었으니까.",
-"도현은 새벽 다섯 시 이십 분에 사라졌다. 사흘 뒤, 그만두겠다는 문자 한 통을 남겼다. 번호는 결번이 됐다.",
-"오만석은 병원에서 깨어난다. 하지만 아무것도 말하지 않는다. 수첩은 끝내 나타나지 않았다.",
-"경찰은 이 밤을 '정전 중 발생한 안전사고'로 정리했다.",
-"*나는 그날 밤을 계속 기억한다. 내가 잘못 짚은 이름.*"
-],
-"choices":[]},
-
-"en_bad2":{"ch":"엔딩","clock":"03:40","bg":"danger","t":0,"end":"END_BAD2",
-"lines":[
-"심장이 너무 빠르게 뛴다. 어둠이 좁아지고, 붉은 비상등이 눈을 찌른다.",
-"내가 뭘 하고 있는지 모르겠다. 소리치고, 문을 두드리고, 계단을 내려가고.",
-"정신을 차렸을 때, 나는 계단참에 앉아 있다. 아무도 나를 따라오지 않았다. 여섯 시에 문이 열렸다.",
-"그날 밤 일은 사고로 정리됐다. 그리고 나는, 어떤 밤에는 그 붉은 빛이 아직도 보인다."
-],
-"choices":[]},
-
-"en_bad3":{"ch":"엔딩","clock":"06:00","bg":"cold","t":-10,"end":"END_BAD3",
-"lines":[
-"「...그래요.」 내가 말했다. 「아무것도 못 봤어요.」",
-"도현이 잠깐 나를 본다. 그리고 아주 작게, 고개를 끄덕인다.",
-"여섯 시. 문이 열린다. 사람들은 저마다 지친 얼굴로 나간다. 오만석은 누구를 만났다는 말 한마디 없이 병원으로 간다.",
-"사건은 '카페 안에서 스스로 넘어져 다친 것'으로 정리됐다. 수첩은 끝내 나오지 않았다.",
-"그 뒤로 나는 그 카페에 가지 않는다. 그런데 가끔, 새벽 두 시 십삼 분이면, 휴대폰 화면이 아무 이유 없이 꺼져 있는 걸 발견한다."
-],
-"choices":[]},
-
-"en_sub":{"ch":"엔딩","clock":"06:00","bg":"dawn","t":-6,"end":"END_SUB",
-"lines":[
-"「모르겠어요.」 나는 사실대로 말했다. 「그냥, 무서워요.」",
-"정민이 고개를 끄덕인다. 「무서운 게 정상이야.」 그녀가 내 앞에 커피를 밀어 준다. 「아침까지 버텨. 그럼 끝나.」",
-"여섯 시에 문이 열린다. 경찰이 오고, 오만석은 병원으로 간다. 우리는 진술을 하고, 흩어진다.",
-"2년 전처럼, 그리고 아마 이번에도. 진실은 이 밤 안에 남아 문이 닫히는 소리와 함께 사라진다.",
-"그런데 집에 가는 길에, 배수아가 나를 따라온다. 「나는...」 그녀가 말한다. 「계속 찍을 거예요.」"
-],
-"choices":[]}
-
-};
-const ENDINGS = {
-"END_TRUE":{title:"아직 살아 있었어",sub:"그날 밤, 그녀는 두 시간을 더 살았다.\n그리고 오늘 밤, 그 두 시간이 다시 열렸다."},
-"END_HIDDEN":{title:"필름 두 통",sub:"사진은 진실을 찍지 않는다.\n다만, 진실이 있을 자리를 비춰 둘 뿐."},
-"END_GOOD":{title:"늦은 신고",sub:"알았지만 증명하지 못했다.\n그것도 2년 전과 닮은 결말이다."},
-"END_BAD1":{title:"잘못된 손가락",sub:"가장 무서운 건, 틀렸다는 걸\n나중에야 아는 것이다."},
-"END_BAD2":{title:"새벽 3시 33분",sub:"심장이 먼저 도망갔다.\n몸이 따라갔다."},
-"END_BAD3":{title:"같이 덮기",sub:"비밀은 나눌수록 가벼워지지만,\n무거워지는 건 나 혼자다."},
-"END_SUB":{title:"여섯 시의 문",sub:"아침이 오면 다들 떠난다.\n그리고 밤은, 다음 사람을 기다린다."}
-};
-/* ==== /STORY ==== */
-</script>
-
+<script src="stories/catalog.js"></script>
 <script>
 (function(){
-'use strict';
+  'use strict';
+  var CAT = window.CATALOG || [];
 
-/* ---------------- audio ---------------- */
-var AC=null, muted=false, ambGain=null, ambFilter=null, ambSrc=null, droneOsc=null, droneGain=null, audioReady=false;
-try{ muted = localStorage.getItem('bs_mute')==='1'; }catch(e){}
-
-function ensureAudio(){
-  if(AC) { if(AC.state==='suspended'){ AC.resume(); } return; }
-  var C = window.AudioContext || window.webkitAudioContext;
-  if(!C) return;
-  try{ AC = new C(); }catch(e){ return; }
-  // ambience: filtered noise loop
-  var len = Math.floor(AC.sampleRate * 2.2);
-  var buf = AC.createBuffer(1, len, AC.sampleRate);
-  var d = buf.getChannelData(0), last=0;
-  for(var i=0;i<len;i++){ var w=Math.random()*2-1; last = (last + 0.02*w)/1.02; d[i]=last*3.2; }
-  ambSrc = AC.createBufferSource(); ambSrc.buffer=buf; ambSrc.loop=true;
-  ambFilter = AC.createBiquadFilter(); ambFilter.type='lowpass'; ambFilter.frequency.value=420; ambFilter.Q.value=0.6;
-  ambGain = AC.createGain(); ambGain.gain.value = muted?0:0.05;
-  ambSrc.connect(ambFilter); ambFilter.connect(ambGain); ambGain.connect(AC.destination);
-  try{ ambSrc.start(0); }catch(e){}
-  droneOsc = AC.createOscillator(); droneOsc.type='sine'; droneOsc.frequency.value=55;
-  droneGain = AC.createGain(); droneGain.gain.value = muted?0:0.02;
-  droneOsc.connect(droneGain); droneGain.connect(AC.destination);
-  try{ droneOsc.start(0); }catch(e){}
-  audioReady = true;
-}
-function tone(freq, dur, type, vol, slideTo){
-  if(!AC || muted) return;
-  try{
-    var o=AC.createOscillator(), g=AC.createGain();
-    o.type=type||'sine'; o.frequency.value=freq;
-    if(slideTo){ o.frequency.exponentialRampToValueAtTime(slideTo, AC.currentTime+dur); }
-    g.gain.value=vol||0.07;
-    g.gain.exponentialRampToValueAtTime(0.0008, AC.currentTime+dur);
-    o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime+dur+0.02);
-  }catch(e){}
-}
-function noiseBurst(dur, vol, freq){
-  if(!AC || muted) return;
-  try{
-    var len = Math.floor(AC.sampleRate*dur);
-    var b = AC.createBuffer(1,len,AC.sampleRate), d=b.getChannelData(0);
-    for(var i=0;i<len;i++){ d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.2); }
-    var s=AC.createBufferSource(); s.buffer=b;
-    var f=AC.createBiquadFilter(); f.type='bandpass'; f.frequency.value=freq||700; f.Q.value=0.8;
-    var g=AC.createGain(); g.gain.value=vol||0.12;
-    s.connect(f); f.connect(g); g.connect(AC.destination); s.start();
-  }catch(e){}
-}
-var SFX = {
-  click:function(){ tone(760,0.075,'triangle',0.05); },
-  nav:function(){ tone(430,0.13,'sine',0.045,620); },
-  clue:function(){ tone(880,0.16,'sine',0.05); setTimeout(function(){tone(1180,0.24,'sine',0.04);},90); },
-  thud:function(){ tone(78,0.75,'sine',0.2,42); noiseBurst(0.5,0.08,240); },
-  sting:function(){ tone(150,0.5,'sawtooth',0.045,110); noiseBurst(0.35,0.05,1800); },
-  door:function(){ noiseBurst(0.55,0.1,320); tone(120,0.4,'sine',0.08,70); },
-  end:function(){ tone(392,1.1,'sine',0.06); setTimeout(function(){tone(523,1.3,'sine',0.05);},220); setTimeout(function(){tone(659,1.6,'sine',0.04);},450); }
-};
-var MOODS = {
-  night:{bg:'#0a0b14', f:520, dr:55},
-  rain:{bg:'#080a12', f:900, dr:49},
-  cold:{bg:'#05070d', f:340, dr:44},
-  danger:{bg:'#120508', f:520, dr:38},
-  warm:{bg:'#0d0a08', f:420, dr:58},
-  roof:{bg:'#080611', f:1100, dr:41},
-  dawn:{bg:'#0c0912', f:640, dr:52}
-};
-/* ---------------- illustrations ---------------- */
-var ART = {
-  'title-rain-night':'images/title-rain-night.webp',
-  'prologue-rooftop':'images/prologue-rooftop.webp',
-  'ch1-cafe-night':'images/ch1-cafe-night.webp',
-  'ch2-blackout':'images/ch2-blackout.webp',
-  'ch3-darkroom':'images/ch3-darkroom.webp',
-  'ch4-confrontation':'images/ch4-confrontation.webp',
-  'ch5-dawn':'images/ch5-dawn.webp',
-  'ending-dawn':'images/ending-dawn.webp'
-};
-var SCENE_ART = {
-  cold_open:'prologue-rooftop',
-  start:'title-rain-night',
-  w1_window:'ch1-cafe-night', w1_corner:'ch1-cafe-night', w1_counter:'ch1-cafe-night',
-  c1_common:'ch1-cafe-night', c1_argue:'ch1-cafe-night', c1_board:'ch1-cafe-night', c1_rain:'ch1-cafe-night',
-  b2_blackout:'ch2-blackout', b2_still:'ch2-blackout', b2_scream:'ch2-blackout', b2_phone:'ch2-blackout',
-  b2_light:'ch2-blackout', b2_door:'ch2-blackout', b2_count:'ch2-blackout',
-  h3_hub:'ch3-darkroom', h3_breath:'ch2-blackout',
-  q3_breaker:'ch2-blackout', q3_storage:'ch3-darkroom', q3_bag:'ch3-darkroom',
-  q3_dohyun:'ch3-darkroom', q3_jeongmin:'ch1-cafe-night', q3_choiyun:'ch1-cafe-night',
-  q3_sua:'ch1-cafe-night', q3_sua_ask:'ch1-cafe-night', q3_sua_quiet:'ch1-cafe-night',
-  q3_board:'ch1-cafe-night', q3_window:'ch1-cafe-night', q3_roof:'prologue-rooftop',
-  f4_start:'ch1-cafe-night', f4_dohyun:'ch4-confrontation', f4_offer:'ch4-confrontation',
-  f4_press:'ch4-confrontation', f4_refuse:'ch4-confrontation', f4_roof:'prologue-rooftop',
-  f4_sua:'ch4-confrontation', f4_phone:'ch4-confrontation', f4_storage:'ch3-darkroom',
-  e5_gather:'ch5-dawn', e5_accuse:'ch5-dawn',
-  e5_wrong_jeong:'ch4-confrontation', e5_wrong_choi:'ch4-confrontation', e5_wrong_sua:'ch4-confrontation',
-  panic:'ch2-blackout',
-  e5_reason:'ch4-confrontation', e5_reason_true:'ch5-dawn',
-  e5_reason_money:'ch4-confrontation', e5_reason_push:'ch4-confrontation',
-  e5_proof:'ch5-dawn', e5_true_photo:'ending-dawn', e5_true_note:'ending-dawn', e5_good:'ch5-dawn',
-  en_true:'ending-dawn', en_hidden:'ending-dawn', en_good:'ch5-dawn',
-  en_bad1:'ch4-confrontation', en_bad2:'ch2-blackout', en_bad3:'ch4-confrontation',
-  en_sub:'ending-dawn'
-};
-var END_ART = {
-  END_TRUE:'ending-dawn', END_HIDDEN:'ending-dawn', END_GOOD:'ch5-dawn',
-  END_BAD1:'ch4-confrontation', END_BAD2:'ch2-blackout', END_BAD3:'ch4-confrontation', END_SUB:'ending-dawn'
-};
-var artLayers = [], artFront = 0, curArt = null, artSeq = 0;
-function setArt(key){
-  if(!ART[key] || curArt === key) return;
-  curArt = key;
-  if(!artLayers.length){ artLayers = [document.getElementById('artA'), document.getElementById('artB')]; }
-  var nxt = artLayers[1-artFront], cur = artLayers[artFront];
-  if(!nxt || !cur) return;
-  var my = ++artSeq;
-  var url = ART[key];
-  var run = function(){
-    if(my !== artSeq) return;
-    nxt.classList.add('on');
-    cur.classList.remove('on');
-    artFront = 1-artFront;
-  };
-  var swap = function(){
-    nxt.src = url;
-    var go = function(){ requestAnimationFrame(function(){ requestAnimationFrame(run); }); };
-    if(nxt.complete && nxt.naturalWidth){ go(); }
-    else { nxt.onload = function(){ nxt.onload = null; go(); }; }
-  };
-  swap();
-}
-function preloadArt(){
-  for(var k in ART){ try{ var im=new Image(); im.src = ART[k]; }catch(e){} }
-}
-
-function setMood(m){
-  var M = MOODS[m] || MOODS.night;
-  var bg = document.getElementById('bg');
-  bg.style.background = M.bg;
-  var tint = document.getElementById('artTint');
-  if(tint) tint.className = 'tint' + (m==='danger'?' hot':(m==='dawn'?' dawn':''));
-  if(audioReady && ambFilter){
-    try{ ambFilter.frequency.setTargetAtTime(M.f, AC.currentTime, 0.9);
-         droneOsc.frequency.setTargetAtTime(M.dr, AC.currentTime, 1.2); }catch(e){}
+  function countGot(endKey){
+    try{
+      var r = localStorage.getItem(endKey);
+      if(!r) return 0;
+      var o = JSON.parse(r), n = 0;
+      for(var k in o){ if(o[k]) n++; }
+      return n;
+    }catch(e){ return 0; }
   }
-}
-function setMuted(v){
-  muted = v;
-  try{ localStorage.setItem('bs_mute', v?'1':'0'); }catch(e){}
-  var b=document.getElementById('btnMute');
-  if(b) b.textContent = muted? '🔇' : '🔈';
-  if(audioReady){
-    try{ ambGain.gain.setTargetAtTime(muted?0:0.05, AC.currentTime, 0.2);
-         droneGain.gain.setTargetAtTime(muted?0:0.02, AC.currentTime, 0.2); }catch(e){}
+  function hasSave(saveKey){
+    try{
+      var r = localStorage.getItem(saveKey);
+      if(!r) return false;
+      var o = JSON.parse(r);
+      return !!(o && o.scene);
+    }catch(e){ return false; }
   }
-  var mm=document.getElementById('mMute');
-  if(mm) mm.innerHTML = '<span class="n">♪</span>' + (muted? '소리 켜기':'소리 끄기');
-}
-
-/* ---------------- state ---------------- */
-var SAVE='bs_save_v3', ENDK='bs_endings_v3';
-var st = null;
-var typing=false, typerTimer=null, pendingLines=null, pendingDone=null, renderSeq=0;
-
-function freshState(){
-  return {scene:'cold_open', items:[], flags:{}, tension:20, clock:'01:47', inv:0, visits:{}};
-}
-function hasSave(){
-  var sv = readSave();
-  return !!(sv && sv.scene && STORY[sv.scene]);
-}
-function readSave(){
-  try{ var r=localStorage.getItem(SAVE); if(!r) return null; return JSON.parse(r); }catch(e){ return null; }
-}
-function save(){
-  if(!st) return;
-  try{ localStorage.setItem(SAVE, JSON.stringify(st)); }catch(e){}
-}
-function getEndings(){
-  try{ var r=localStorage.getItem(ENDK); return r? JSON.parse(r):{}; }catch(e){ return {}; }
-}
-function unlockEnding(k){
-  var e=getEndings(), isNew=!e[k];
-  e[k]=1;
-  try{ localStorage.setItem(ENDK, JSON.stringify(e)); }catch(err){}
-  return isNew;
-}
-function countEndings(){
-  var e=getEndings(), n=0;
-  for(var k in ENDINGS){ if(e[k]) n++; }
-  return n;
-}
-
-/* ---------------- dom ---------------- */
-var box, chBox, stage, hudCh, hudClock, tFill, itemCount, titleEl;
-function $(id){ return document.getElementById(id); }
-
-/* ---------------- render ---------------- */
-function setHud(){
-  hudCh.textContent = STORY[st.scene] ? (STORY[st.scene].ch||'') : '';
-  hudClock.textContent = st.clock || '';
-  var t = Math.max(0, Math.min(100, st.tension));
-  tFill.style.width = t + '%';
-  if(t>=70) tFill.classList.add('hot'); else tFill.classList.remove('hot');
-  itemCount.textContent = st.items.length;
-}
-function scrollBottom(){ stage.scrollTop = stage.scrollHeight; }
-
-function paraClass(t){
-  if(t.indexOf('「')===0) return 'line dlg';
-  if(t.indexOf('::')===0) return 'line sys';
-  if(t.indexOf('*')===0) return 'line nar';
-  return 'line';
-}
-function cleanText(t){
-  if(t.indexOf('::')===0) return t.slice(2);
-  if(t.indexOf('*')===0){
-    var s = t.slice(1);
-    if(s.charAt(s.length-1)==='*') s = s.slice(0,-1);
-    return s;
+  function esc(s){
+    return String(s==null?'':s).replace(/[&<>"]/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];
+    });
   }
-  return t;
-}
 
-function revealLines(lines, done){
-  var seq = ++renderSeq;
-  box.innerHTML='';
-  stage.scrollTop = 0;
-  var i=0, interval=null, cur=null, curText='', k=0, finished=false;
-  function finish(){
-    if(finished || seq !== renderSeq) return;
-    finished = true;
-    clearInterval(interval); interval=null; typing=false;
-    if(done) done();
-  }
-  function startLine(){
-    if(seq !== renderSeq) return;
-    if(i>=lines.length){ finish(); return; }
-    curText = cleanText(lines[i]);
-    cur = document.createElement('p');
-    cur.className = paraClass(lines[i]);
-    cur.textContent = '';
-    box.appendChild(cur);
-    k = 0; typing = true;
-    clearInterval(interval);
-    interval = setInterval(function(){
-      if(seq !== renderSeq){ clearInterval(interval); return; }
-      k += 2;
-      if(k > curText.length){ k = curText.length; }
-      cur.textContent = curText.slice(0,k);
-      scrollBottom();
-      if(k >= curText.length){
-        clearInterval(interval); interval=null; typing=false;
-        i++;
-        setTimeout(function(){ if(seq === renderSeq && !typing) startLine(); }, 95);
-      }
-    }, 17);
-  }
-  function skipAll(){
-    if(seq !== renderSeq || finished) return;
-    clearInterval(interval); interval=null; typing=false;
-    box.innerHTML='';
-    for(var j=0;j<lines.length;j++){
-      var p=document.createElement('p');
-      p.className=paraClass(lines[j]);
-      p.textContent=cleanText(lines[j]);
-      box.appendChild(p);
-    }
-    i = lines.length;
-    scrollBottom();
-    finish();
-  }
-  pendingSkip = skipAll;
-  startLine();
-}
-var pendingSkip = null;
+  var shelf = document.getElementById('shelf');
+  var html = '', totalGot = 0, totalMax = 0;
 
-/* ---------------- game flow ---------------- */
-function hasItem(id){ return st.items.indexOf(id)>=0; }
-function addItem(id){
-  if(!ITEMS[id]) return;
-  if(hasItem(id)) return;
-  st.items.push(id);
-  SFX.clue();
-  toast('단서: ' + ITEMS[id].name);
-}
-function addTension(d){
-  if(!d) return;
-  st.tension = Math.max(0, Math.min(120, st.tension + d));
-  if(d>=8) SFX.sting();
-}
-
-function goto(id, opts){
-  opts = opts || {};
-  if(id === '@hub'){ return toHub(); }
-  var s = STORY[id];
-  if(!s){ console.error('missing scene', id); return; }
-  st.scene = id;
-  st.visits[id] = (st.visits[id]||0) + 1;
-  if(s.clock) st.clock = s.clock;
-  if(!opts.noEffects){
-    addTension(s.t||0);
-    if(s.items) for(var i=0;i<s.items.length;i++){ if(!hasItem(s.items[i])){ st.items.push(s.items[i]); toast('단서: '+ITEMS[s.items[i]].name); SFX.clue(); } }
-    if(s.set) for(var j=0;j<s.set.length;j++){ st.flags[s.set[j]] = true; }
-    if(s.inv) st.inv += s.inv;
+  for(var i=0;i<CAT.length;i++){
+    var b = CAT[i];
+    var got = countGot(b.endKey);
+    var max = b.endings || 0;
+    totalGot += got; totalMax += max;
+    var dots = '';
+    for(var d=0; d<max; d++){ dots += '<span class="'+(d<got?'':'off')+'">●</span>'; }
+    var cont = hasSave(b.save) ? '<span class="cont">이어 읽기</span>' : '';
+    var first = (i===0) ? '<span class="new">추천</span>' : '';
+    html +=
+      '<button class="book" data-id="'+esc(b.id)+'" style="--c:'+esc(b.accent)+'">'
+      +  '<span class="spine"></span>'
+      +  '<span class="cover"><img src="'+esc(b.cover)+'" alt="" loading="lazy" decoding="async"><span class="no">'+esc(b.noText)+'</span></span>'
+      +  '<span class="meta">'
+      +    '<span class="genre">'+esc(b.genre)+'</span>'
+      +    '<span class="tt">'+esc(b.title)+'</span>'
+      +    '<span class="sb">'+esc(b.sub)+'</span>'
+      +    '<span class="hook">'+esc(b.hook)+'</span>'
+      +    '<span class="foot"><span class="dots">'+dots+'</span><span>엔딩 '+got+'/'+max+'</span>'+ (b.routes>1 ? '<span class="rt">루트 '+b.routes+'</span>' : '') +cont+first+'</span>'
+      +  '</span>'
+      + '</button>';
   }
-  save();
-  setHud();
-  setMood(s.bg || 'night');
-  setArt(SCENE_ART[id]);
-  if(!opts.noEffects && s.sfx && SFX[s.sfx]){ try{ SFX[s.sfx](); }catch(e){} }
-  chBox.innerHTML = '';
-  if(s.ch && s.ch !== lastChapter){ lastChapter = s.ch; showChap(s.ch); }
-  var lines = (st.visits[id] > 1 && s.again) ? s.again : s.lines;
-  revealLines(lines, function(){
-    if(s.end){ finishEnding(s.end); return; }
-    showChoices(s);
+  shelf.innerHTML = html || '<div class="sk"><i class="l"></i></div>';
+  document.getElementById('totalEnd').textContent = totalGot;
+  document.getElementById('totalMax').textContent = totalMax;
+
+  shelf.addEventListener('click', function(e){
+    var el = e.target;
+    while(el && el !== shelf && !el.getAttribute('data-id')) el = el.parentNode;
+    if(!el || el === shelf) return;
+    var id = el.getAttribute('data-id');
+    if(!id) return;
+    try{
+      if(window.navigator && navigator.vibrate) navigator.vibrate(6);
+    }catch(err){}
+    location.href = 'play.html?s=' + encodeURIComponent(id);
   });
-  if(st.tension >= 100 && id!=='en_bad2' && !s.end){
-    setTimeout(function(){ if(st && STORY[st.scene]===s) goto('en_bad2'); }, 400);
-  }
-}
-var lastChapter = null;
-
-function showChoices(s){
-  chBox.innerHTML = '';
-  var list = [];
-  if(s.proof){ list = proofChoices(); }
-  else if(s.choices){ list = s.choices; }
-  for(var i=0;i<list.length;i++){
-    var c = list[i];
-    if(c.when && !c.when(st)) continue;
-    if(c.once && st.visits[c.to] > 0) continue;
-    (function(ch, idx){
-      var b = document.createElement('button');
-      b.className = 'ch' + (ch.cls? ' '+ch.cls : '');
-      if(list.length <= 6) b.innerHTML = '<span class="n">'+(idx+1)+'</span><span>'+ch.t+'</span>';
-      else { b.className += ' small'; b.textContent = ch.t; }
-      b.addEventListener('click', function(){
-        ensureAudio();
-        SFX.click();
-        chBox.innerHTML = '';
-        if(ch.set) for(var j=0;j<ch.set.length;j++) st.flags[ch.set[j]]=true;
-        if(ch.items) for(var m=0;m<ch.items.length;m++){ if(!hasItem(ch.items[m])){ st.items.push(ch.items[m]); toast('단서: '+ITEMS[ch.items[m]].name); SFX.clue(); } }
-        if(ch.t2) addTension(ch.t2);
-        if(ch.inv) st.inv += ch.inv;
-        save(); setHud();
-        goto(ch.to);
-      });
-      chBox.appendChild(b);
-    })(c, i);
-  }
-  if(!s.proof && (!s.choices || chBox.children.length===0)){
-    var b2=document.createElement('button');
-    b2.className='ch'; b2.innerHTML='<span class="n">›</span><span>계속</span>';
-    b2.addEventListener('click', function(){ chBox.innerHTML=''; goto(s.next||'h3_hub'); });
-    chBox.appendChild(b2);
-  }
-}
-
-function proofChoices(){
-  var correctA = '필름', correctB = '수첩';
-  var arr = [];
-  var order = ['수첩','필름','문자','난간','분전함','손목','응급실','배달','영수증','옥상','찢긴기록','깨진폰'];
-  for(var i=0;i<order.length;i++){
-    (function(id){
-      if(!hasItem(id)) return;
-      arr.push({ t: '【'+ITEMS[id].name+'】 ' + ITEMS[id].short, to: (id===correctA||id===correctB) ? (id==='필름'? 'e5_true_photo' : 'e5_true_note') : 'e5_good',
-                 cls: 'small' });
-    })(order[i]);
-  }
-  arr.push({ t:'증거는 없어요', to:'e5_good', cls:'small danger' });
-  return arr;
-}
-
-function toHub(){
-  if(st.inv >= 8) return goto('e5_gather');
-  if(st.inv >= 6 && !st.flags.i6){ st.flags.i6=true; save(); return goto('f4_dohyun'); }
-  if(st.inv >= 4 && !st.flags.i4){ st.flags.i4=true; save(); return goto('f4_start'); }
-  goto('h3_hub');
-}
-
-function showChap(ch){
-  var c=document.getElementById('chapCard');
-  var s=c.querySelector('div');
-  s.textContent = ch;
-  c.classList.remove('on');
-  void c.offsetWidth;
-  c.classList.add('on');
-  setTimeout(function(){ c.classList.remove('on'); }, 1500);
-}
-
-var toastTimer=null;
-function toast(msg){
-  var t=document.getElementById('toast');
-  t.textContent = msg;
-  t.classList.add('on');
-  clearTimeout(toastTimer);
-  toastTimer=setTimeout(function(){ t.classList.remove('on'); }, 1700);
-}
-
-function finishEnding(key){
-  var isNew = unlockEnding(key);
-  var e = ENDINGS[key];
-  setTimeout(function(){
-    $('endTag').textContent = 'ENDING ' + (Object.keys(ENDINGS).indexOf(key)+1) + ' / ' + Object.keys(ENDINGS).length;
-    $('endTitle').textContent = e.title;
-    $('endSub').textContent = e.sub || '';
-    $('endNew').style.display = isNew ? 'inline-block' : 'none';
-    var ek = END_ART[e.end || key];
-    if(ek && ART[ek]){
-      $('endCard').style.backgroundImage = 'linear-gradient(180deg,rgba(4,5,10,.55) 0%,rgba(4,5,10,.86) 58%,rgba(4,5,10,.97) 100%), radial-gradient(circle at 50% 35%,rgba(40,45,90,.45),rgba(3,4,8,.96) 72%), url("' + ART[ek] + '")';
-      $('endCard').style.backgroundSize = 'cover, cover, cover';
-      $('endCard').style.backgroundPosition = 'center, center, center 42%';
-      $('endCard').style.backgroundRepeat = 'no-repeat';
-    }
-    $('endCard').classList.add('on');
-    SFX.end();
-    try{ localStorage.removeItem(SAVE); }catch(err){}
-  }, 500);
-}
-
-/* ---------------- panels ---------------- */
-function renderItems(){
-  var el=$('itemList');
-  if(!st.items.length){ el.innerHTML='<div class="empty">아직 아무것도 주워 담지 못했다.</div>'; return; }
-  var h='';
-  for(var i=0;i<st.items.length;i++){
-    var it=ITEMS[st.items[i]];
-    if(!it) continue;
-    h += '<div class="item"><h4>'+it.name+'</h4><p>'+it.desc+'</p></div>';
-  }
-  el.innerHTML=h;
-}
-function renderGallery(){
-  var got=getEndings(), h='', keys=Object.keys(ENDINGS), n=0;
-  for(var i=0;i<keys.length;i++){
-    var k=keys[i], e=ENDINGS[k], has=!!got[k];
-    if(has) n++;
-    h += '<div class="eg'+(has?'':' locked')+'"><div class="no">'+(i+1)+'</div><div class="tt">'+(has? e.title : '？？？')+'</div><div class="st">'+(has?'달성':'-')+'</div></div>';
-  }
-  $('galList').innerHTML=h;
-  $('galCount').textContent = n+'/'+keys.length;
-  $('galCount2').textContent = n+'/'+keys.length;
-}
-
-/* ---------------- init ---------------- */
-function boot(){
-  box=$('textbox'); chBox=$('choices'); stage=$('stage');
-  hudCh=$('chBadge'); hudClock=$('clock'); tFill=$('tFill'); itemCount=$('itemCount');
-
-  // dust
-  var dust=$('dust'), dh='';
-  for(var i=0;i<14;i++){
-    var l=Math.random()*100, d=(Math.random()*18+14).toFixed(1), dl=(-Math.random()*22).toFixed(1),
-        o=(Math.random()*0.4+0.15).toFixed(2), sc=(Math.random()*1.2+0.6).toFixed(2);
-    dh += '<i style="left:'+l+'%;animation-duration:'+d+'s;animation-delay:'+dl+'s;opacity:'+o+';transform:scale('+sc+')"></i>';
-  }
-  dust.innerHTML=dh;
-
-  // buttons
-  $('btnStart').addEventListener('click', function(){ ensureAudio(); SFX.nav(); startNew(); });
-  $('btnContinue').addEventListener('click', function(){ ensureAudio(); SFX.nav(); continueGame(); });
-  $('btnGallery').addEventListener('click', function(){ ensureAudio(); renderGallery(); $('ovGallery').classList.add('on'); });
-  $('btnItems').addEventListener('click', function(){ ensureAudio(); SFX.click(); renderItems(); $('ovItems').classList.add('on'); });
-  $('btnMute').addEventListener('click', function(){ ensureAudio(); setMuted(!muted); });
-  $('btnMenu').addEventListener('click', function(){ ensureAudio(); SFX.click(); $('ovMenu').classList.add('on'); });
-  $('mResume').addEventListener('click', function(){ $('ovMenu').classList.remove('on'); });
-  $('mGallery').addEventListener('click', function(){ $('ovMenu').classList.remove('on'); renderGallery(); $('ovGallery').classList.add('on'); });
-  $('mMute').addEventListener('click', function(){ ensureAudio(); setMuted(!muted); });
-  $('mRestart').addEventListener('click', function(){
-    if(confirm('처음부터 다시 시작할까요? 지금까지의 진행은 사라집니다.')){ $('ovMenu').classList.remove('on'); startNew(); }
-  });
-  $('endGallery').addEventListener('click', function(){ renderGallery(); $('ovGallery').classList.add('on'); });
-  $('endRestart').addEventListener('click', function(){ $('endCard').classList.remove('on'); startNew(); });
-
-  var closes=document.querySelectorAll('[data-close]');
-  for(var c=0;c<closes.length;c++){
-    closes[c].addEventListener('click', function(){ this.closest('.overlay').classList.remove('on'); });
-  }
-
-  // tap to skip
-  stage.addEventListener('click', function(){
-    ensureAudio();
-    if(typing && pendingSkip) pendingSkip();
-  });
-  document.addEventListener('touchstart', function once(){ ensureAudio(); document.removeEventListener('touchstart', once); }, {passive:true});
-  document.addEventListener('pointerdown', ensureAudio, {once:true});
-
-  setMuted(muted);
-  if($('artA') && $('artB')) artLayers = [$('artA'), $('artB')];
-  setTimeout(preloadArt, 900);
-
-  var sv = readSave();
-  if(sv && sv.scene && STORY[sv.scene]){ $('btnContinue').disabled=false; }
-  renderGallery();
-
-  // auto resume hint on title
-  if(sv && sv.scene && STORY[sv.scene] && sv.scene.indexOf('en_')!==0 && sv.scene.indexOf('e_bad')!==0){
-    var b=$('btnStart'); b.textContent='처음부터 시작';
-  }
-}
-
-function startNew(){
-  st = freshState();
-  $('title').classList.add('off');
-  $('endCard').classList.remove('on');
-  lastChapter=null;
-  $('ovGallery').classList.remove('on');
-  goto('cold_open');
-}
-function continueGame(){
-  var sv = readSave();
-  if(!sv || !sv.scene || !STORY[sv.scene]) { toast('이어할 기록이 없습니다'); return; }
-  sv.items = sv.items||[]; sv.flags = sv.flags||{}; sv.visits = sv.visits||{};
-  st = sv;
-  $('title').classList.add('off');
-  $('endCard').classList.remove('on');
-  lastChapter = STORY[st.scene].ch;
-  goto(st.scene, {noEffects:true});
-}
-
-if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded', boot); }
-else { boot(); }
-window.addEventListener('error', function(e){ console.error('err', e.message); });
 })();
 </script>
 </body>
