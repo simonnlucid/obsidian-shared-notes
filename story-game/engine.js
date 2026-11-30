@@ -401,7 +401,7 @@ function finishEnding(key){
       er.textContent = rname ? ('ROUTE · ' + rname) : '';
       er.style.display = rname ? 'block' : 'none';
     }
-    var ek = END_ART[e.end || key] || SCENE_ART[st.scene];
+    var ek = END_ART[e.end || key] || SCENE_ART[st.scene] || (M.coverArt ? plateFor('dawn') : null);
     if(ek && ART[ek]){
       $('endCard').style.backgroundImage = 'linear-gradient(180deg,rgba(4,5,10,.55) 0%,rgba(4,5,10,.86) 58%,rgba(4,5,10,.97) 100%), radial-gradient(circle at 50% 35%,rgba(40,45,90,.45),rgba(3,4,8,.96) 72%), url("' + ART[ek] + '")';
       $('endCard').style.backgroundSize = 'cover, cover, cover';
