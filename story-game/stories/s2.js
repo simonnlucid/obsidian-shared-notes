@@ -29,10 +29,10 @@ window.STORIES.s2 = {
     "명찰":{name:"스타 마스터의 명찰",short:"이름이 지워졌다",desc:"관제실 의자에 걸린 낡은 명찰. '진행자'라고만 적혀 있다. 이름 자리가 손톱으로 긁혀 있다."}
   },
   art:{
-    "p1":"images/plates/s2-a.svg",
-    "p2":"images/plates/s2-b.svg",
-    "p3":"images/plates/s2-c.svg",
-    "p4":"images/plates/s2-d.svg"
+    "p1":"images/plates/s2-a.webp",
+    "p2":"images/plates/s2-b.webp",
+    "p3":"images/plates/s2-c.webp",
+    "p4":"images/plates/s2-d.webp"
   },
   endings:{
     "E_LAST":{title:"마지막 불꽃",sub:"불꽃은 꺼졌다.\n그래서 사람들이 집으로 갈 수 있었다."},

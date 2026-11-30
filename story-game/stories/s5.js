@@ -28,10 +28,10 @@ window.STORIES.s5 = {
     "아이":{name:"아이의 신발",short:"한 짝",desc:"미주가 들고 다니는 아이 신발 한 짝. 젖어 있다. 미주는 아이가 3호차에 있다고 한다. 3호차는 이 열차에 없다."}
   },
   art:{
-    "p1":"images/plates/s5-a.svg",
-    "p2":"images/plates/s5-b.svg",
-    "p3":"images/plates/s5-c.svg",
-    "p4":"images/plates/s5-d.svg"
+    "p1":"images/plates/s5-a.webp",
+    "p2":"images/plates/s5-b.webp",
+    "p3":"images/plates/s5-c.webp",
+    "p4":"images/plates/s5-d.webp"
   },
   endings:{
     "E_2357":{title:"23시 57분",sub:"막차는 원래 그 시각에 있었다.\n우리는 그저 다시 탔다."},

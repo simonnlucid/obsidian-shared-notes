@@ -29,10 +29,10 @@ window.STORIES.s4 = {
     "사장사진":{name:"사장님의 사진",short:"얼굴이 지워진 사람",desc:"뒷방 서랍의 사진. 20년 전 이 가게 앞에서 찍은 스무 명. 맨 앞의 젊은 사장님 옆에, 얼굴이 손톱으로 긁힌 남자가 서 있다."}
   },
   art:{
-    "p1":"images/plates/s4-a.svg",
-    "p2":"images/plates/s4-b.svg",
-    "p3":"images/plates/s4-c.svg",
-    "p4":"images/plates/s4-d.svg"
+    "p1":"images/plates/s4-a.webp",
+    "p2":"images/plates/s4-b.webp",
+    "p3":"images/plates/s4-c.webp",
+    "p4":"images/plates/s4-d.webp"
   },
   endings:{
     "E_RECEIPT":{title:"영수증 한 장",sub:"누군가의 마지막 계산을 도와주는 일.\n그것도 꽤 괜찮은 알바였다."},

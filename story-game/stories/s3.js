@@ -32,10 +32,10 @@ window.STORIES.s3 = {
     "삽":{name:"눈 삽",short:"관리인실 구석",desc:"관리인실 구석의 눈 삽. 자루에 오래된 피가 묻어 있다. 닦지 않은 게 아니라, 닦을 수 없었던 것처럼."}
   },
   art:{
-    "p1":"images/plates/s3-a.svg",
-    "p2":"images/plates/s3-b.svg",
-    "p3":"images/plates/s3-c.svg",
-    "p4":"images/plates/s3-d.svg"
+    "p1":"images/plates/s3-a.webp",
+    "p2":"images/plates/s3-b.webp",
+    "p3":"images/plates/s3-c.webp",
+    "p4":"images/plates/s3-d.webp"
   },
   endings:{
     "E_TRUE":{title:"일곱 번째 열쇠",sub:"그는 문을 잠그지 않았다.\n문이 스스로 잠겼을 뿐이다."},

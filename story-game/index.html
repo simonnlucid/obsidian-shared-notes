@@ -179,7 +179,7 @@ body{min-height:100%;overscroll-behavior-y:none;}
     var dots = '';
     for(var d=0; d<max; d++){ dots += '<span class="'+(d<got?'':'off')+'">●</span>'; }
     var cont = hasSave(b.save) ? '<span class="cont">이어 읽기</span>' : '';
-    var first = (i===0) ? '<span class="new">추천</span>' : '';
+    var first = (i===1) ? '<span class="new">새 작품</span>' : '';
     html +=
       '<button class="book" data-id="'+esc(b.id)+'" style="--c:'+esc(b.accent)+'">'
       +  '<span class="spine"></span>'
