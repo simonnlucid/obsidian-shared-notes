@@ -329,12 +329,13 @@ window.__STORY_ID = (function(){
 <script>
 (function(){
   function fail(){ var e=document.getElementById('loadErr'); if(e) e.style.display='flex'; }
+  var VER = '3';
   var s = document.createElement('script');
-  s.src = 'stories/' + encodeURIComponent(window.__STORY_ID) + '.js';
+  s.src = 'stories/' + encodeURIComponent(window.__STORY_ID) + '.js?v=' + VER;
   s.onerror = fail;
   s.onload = function(){
     var e = document.createElement('script');
-    e.src = 'engine.js';
+    e.src = 'engine.js?v=' + VER;
     e.onerror = fail;
     document.body.appendChild(e);
   };
