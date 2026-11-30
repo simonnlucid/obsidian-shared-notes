@@ -1376,8 +1376,8 @@ function goto(id, opts){
     if(s.end){ finishEnding(s.end); return; }
     showChoices(s);
   });
-  if(st.tension >= 100 && id!=='e_bad2' && !s.end){
-    setTimeout(function(){ if(st && STORY[st.scene]===s) goto('e_bad2'); }, 400);
+  if(st.tension >= 100 && id!=='en_bad2' && !s.end){
+    setTimeout(function(){ if(st && STORY[st.scene]===s) goto('en_bad2'); }, 400);
   }
 }
 var lastChapter = null;
