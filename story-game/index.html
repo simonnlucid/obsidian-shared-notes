@@ -75,6 +75,22 @@ p.line.sys{color:#8f8ca2;font-size:14px;letter-spacing:.2px;border-left:2px soli
   animation:blink 2.4s ease-in-out infinite;}
 @keyframes blink{0%,100%{opacity:.35}50%{opacity:.85}}
 
+/* ---------- scene illustration ---------- */
+#art{position:relative;z-index:3;flex:0 0 auto;width:min(calc(100% - 30px),430px);max-height:24vh;
+  aspect-ratio:16/9;margin:0 auto 8px;border-radius:14px;overflow:hidden;
+  background:#0a0c14;border:1px solid rgba(255,255,255,.10);box-shadow:0 10px 30px rgba(0,0,0,.5);
+  isolation:isolate;-webkit-backface-visibility:hidden;backface-visibility:hidden;}
+#art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 42%;
+  opacity:0;transition:opacity 780ms ease;pointer-events:none;-webkit-user-drag:none;
+  -webkit-backface-visibility:hidden;backface-visibility:hidden;transform:translateZ(0);}
+#art img.on{opacity:1;}
+#art .tint{position:absolute;inset:0;z-index:2;pointer-events:none;
+  transition:background 1200ms ease,opacity 1200ms ease;
+  background:linear-gradient(180deg,rgba(5,6,11,0) 52%,rgba(5,6,11,.62));}
+#art .tint.hot{background:linear-gradient(180deg,rgba(70,0,10,.16) 0%,rgba(5,6,11,.66) 100%);}
+#art .tint.dawn{background:linear-gradient(180deg,rgba(255,186,110,.06) 0%,rgba(5,6,11,.55) 100%);}
+@media (max-height:640px){ #art{width:min(calc(100% - 60px),320px);max-height:20vh;margin-bottom:6px;} }
+
 /* ---------- choices ---------- */
 #choices{position:relative;z-index:4;flex:0 0 auto;padding:6px 14px calc(12px + env(safe-area-inset-bottom));
   display:flex;flex-direction:column;gap:8px;max-height:48vh;overflow-y:auto;-webkit-overflow-scrolling:touch;
@@ -140,6 +156,15 @@ button.ch.pin{position:sticky;bottom:0;z-index:2;background:rgba(48,17,23,.95);b
   background-color:#05060b;
   background-image:radial-gradient(circle at 50% 30%,rgba(30,35,80,.85),rgba(3,4,8,.99) 68%);}
 #title.off{display:none;}
+#title .tbg{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;}
+#title .tbg img{width:100%;height:100%;object-fit:cover;object-position:50% 44%;display:block;
+  opacity:.72;filter:saturate(.95) contrast(1.03);
+  animation:titleKB 30s ease-in-out infinite alternate;will-change:transform;}
+@keyframes titleKB{0%{transform:scale(1.05) translate3d(0,0,0)}100%{transform:scale(1.15) translate3d(0,-1.6%,0)}}
+#title .tbg:after{content:'';position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(5,6,11,.62) 0%,rgba(5,6,11,.74) 42%,rgba(5,6,11,.95) 100%);}
+#title>*{position:relative;z-index:1;}
+#title .foot{z-index:1;}
 #title .kicker{font-size:10.5px;letter-spacing:4px;color:#7986c9;margin-bottom:16px;}
 #title h1{margin:0;font-size:40px;letter-spacing:-1.2px;line-height:1.16;font-weight:700;
   background:linear-gradient(180deg,#ffffff,#a9b1d8);-webkit-background-clip:text;background-clip:text;
@@ -194,11 +219,14 @@ button.ch.pin{position:sticky;bottom:0;z-index:2;background:rgba(48,17,23,.95);b
     </div>
   </header>
 
+  <div id="art"><img id="artA" src="images/title-rain-night.webp" alt="" decoding="async"><img id="artB" src="images/title-rain-night.webp" alt="" decoding="async"><div class="tint" id="artTint"></div></div>
+
   <main id="stage"><div id="textbox"></div></main>
   <div id="choices"></div>
 </div>
 
 <div id="title">
+  <div class="tbg"><img src="images/title-rain-night.webp" alt="" decoding="async" fetchpriority="high"></div>
   <div class="kicker">INTERACTIVE MYSTERY</div>
   <h1>밤의 서재</h1>
   <div class="time">02 : 13</div>
@@ -1098,10 +1126,79 @@ var MOODS = {
   roof:{bg:'#080611', f:1100, dr:41},
   dawn:{bg:'#0c0912', f:640, dr:52}
 };
+/* ---------------- illustrations ---------------- */
+var ART = {
+  'title-rain-night':'images/title-rain-night.webp',
+  'prologue-rooftop':'images/prologue-rooftop.webp',
+  'ch1-cafe-night':'images/ch1-cafe-night.webp',
+  'ch2-blackout':'images/ch2-blackout.webp',
+  'ch3-darkroom':'images/ch3-darkroom.webp',
+  'ch4-confrontation':'images/ch4-confrontation.webp',
+  'ch5-dawn':'images/ch5-dawn.webp',
+  'ending-dawn':'images/ending-dawn.webp'
+};
+var SCENE_ART = {
+  cold_open:'prologue-rooftop',
+  start:'title-rain-night',
+  w1_window:'ch1-cafe-night', w1_corner:'ch1-cafe-night', w1_counter:'ch1-cafe-night',
+  c1_common:'ch1-cafe-night', c1_argue:'ch1-cafe-night', c1_board:'ch1-cafe-night', c1_rain:'ch1-cafe-night',
+  b2_blackout:'ch2-blackout', b2_still:'ch2-blackout', b2_scream:'ch2-blackout', b2_phone:'ch2-blackout',
+  b2_light:'ch2-blackout', b2_door:'ch2-blackout', b2_count:'ch2-blackout',
+  h3_hub:'ch3-darkroom', h3_breath:'ch2-blackout',
+  q3_breaker:'ch2-blackout', q3_storage:'ch3-darkroom', q3_bag:'ch3-darkroom',
+  q3_dohyun:'ch3-darkroom', q3_jeongmin:'ch1-cafe-night', q3_choiyun:'ch1-cafe-night',
+  q3_sua:'ch1-cafe-night', q3_sua_ask:'ch1-cafe-night', q3_sua_quiet:'ch1-cafe-night',
+  q3_board:'ch1-cafe-night', q3_window:'ch1-cafe-night', q3_roof:'prologue-rooftop',
+  f4_start:'ch1-cafe-night', f4_dohyun:'ch4-confrontation', f4_offer:'ch4-confrontation',
+  f4_press:'ch4-confrontation', f4_refuse:'ch4-confrontation', f4_roof:'prologue-rooftop',
+  f4_sua:'ch4-confrontation', f4_phone:'ch4-confrontation', f4_storage:'ch3-darkroom',
+  e5_gather:'ch5-dawn', e5_accuse:'ch5-dawn',
+  e5_wrong_jeong:'ch4-confrontation', e5_wrong_choi:'ch4-confrontation', e5_wrong_sua:'ch4-confrontation',
+  panic:'ch2-blackout',
+  e5_reason:'ch4-confrontation', e5_reason_true:'ch5-dawn',
+  e5_reason_money:'ch4-confrontation', e5_reason_push:'ch4-confrontation',
+  e5_proof:'ch5-dawn', e5_true_photo:'ending-dawn', e5_true_note:'ending-dawn', e5_good:'ch5-dawn',
+  en_true:'ending-dawn', en_hidden:'ending-dawn', en_good:'ch5-dawn',
+  en_bad1:'ch4-confrontation', en_bad2:'ch2-blackout', en_bad3:'ch4-confrontation',
+  en_sub:'ending-dawn'
+};
+var END_ART = {
+  END_TRUE:'ending-dawn', END_HIDDEN:'ending-dawn', END_GOOD:'ch5-dawn',
+  END_BAD1:'ch4-confrontation', END_BAD2:'ch2-blackout', END_BAD3:'ch4-confrontation', END_SUB:'ending-dawn'
+};
+var artLayers = [], artFront = 0, curArt = null, artSeq = 0;
+function setArt(key){
+  if(!ART[key] || curArt === key) return;
+  curArt = key;
+  if(!artLayers.length){ artLayers = [document.getElementById('artA'), document.getElementById('artB')]; }
+  var nxt = artLayers[1-artFront], cur = artLayers[artFront];
+  if(!nxt || !cur) return;
+  var my = ++artSeq;
+  var url = ART[key];
+  var run = function(){
+    if(my !== artSeq) return;
+    nxt.classList.add('on');
+    cur.classList.remove('on');
+    artFront = 1-artFront;
+  };
+  var swap = function(){
+    nxt.src = url;
+    var go = function(){ requestAnimationFrame(function(){ requestAnimationFrame(run); }); };
+    if(nxt.complete && nxt.naturalWidth){ go(); }
+    else { nxt.onload = function(){ nxt.onload = null; go(); }; }
+  };
+  swap();
+}
+function preloadArt(){
+  for(var k in ART){ try{ var im=new Image(); im.src = ART[k]; }catch(e){} }
+}
+
 function setMood(m){
   var M = MOODS[m] || MOODS.night;
   var bg = document.getElementById('bg');
   bg.style.background = M.bg;
+  var tint = document.getElementById('artTint');
+  if(tint) tint.className = 'tint' + (m==='danger'?' hot':(m==='dawn'?' dawn':''));
   if(audioReady && ambFilter){
     try{ ambFilter.frequency.setTargetAtTime(M.f, AC.currentTime, 0.9);
          droneOsc.frequency.setTargetAtTime(M.dr, AC.currentTime, 1.2); }catch(e){}
@@ -1270,6 +1367,7 @@ function goto(id, opts){
   save();
   setHud();
   setMood(s.bg || 'night');
+  setArt(SCENE_ART[id]);
   if(!opts.noEffects && s.sfx && SFX[s.sfx]){ try{ SFX[s.sfx](); }catch(e){} }
   chBox.innerHTML = '';
   if(s.ch && s.ch !== lastChapter){ lastChapter = s.ch; showChap(s.ch); }
@@ -1369,6 +1467,13 @@ function finishEnding(key){
     $('endTitle').textContent = e.title;
     $('endSub').textContent = e.sub || '';
     $('endNew').style.display = isNew ? 'inline-block' : 'none';
+    var ek = END_ART[e.end || key];
+    if(ek && ART[ek]){
+      $('endCard').style.backgroundImage = 'linear-gradient(180deg,rgba(4,5,10,.55) 0%,rgba(4,5,10,.86) 58%,rgba(4,5,10,.97) 100%), radial-gradient(circle at 50% 35%,rgba(40,45,90,.45),rgba(3,4,8,.96) 72%), url("' + ART[ek] + '")';
+      $('endCard').style.backgroundSize = 'cover, cover, cover';
+      $('endCard').style.backgroundPosition = 'center, center, center 42%';
+      $('endCard').style.backgroundRepeat = 'no-repeat';
+    }
     $('endCard').classList.add('on');
     SFX.end();
     try{ localStorage.removeItem(SAVE); }catch(err){}
@@ -1443,6 +1548,8 @@ function boot(){
   document.addEventListener('pointerdown', ensureAudio, {once:true});
 
   setMuted(muted);
+  if($('artA') && $('artB')) artLayers = [$('artA'), $('artB')];
+  setTimeout(preloadArt, 900);
 
   var sv = readSave();
   if(sv && sv.scene && STORY[sv.scene]){ $('btnContinue').disabled=false; }
