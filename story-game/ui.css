@@ -179,6 +179,10 @@ a{color:inherit;}
   background:rgba(255,255,255,.045);color:#cfd2e6;}
 .btnSub:active{background:rgba(255,255,255,.12);}
 
+@media (max-width:420px){
+  .brand .est{font-size:8.8px;letter-spacing:1.5px;}
+  .total{font-size:9.5px;letter-spacing:1.2px;}
+}
 @media (max-width:400px){
   .hero h1{font-size:28px;}
   .gcard{height:120px;}
