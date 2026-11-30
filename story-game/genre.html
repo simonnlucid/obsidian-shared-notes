@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#05060b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="밤의 서재 — 장르별 인터랙티브 소설 서가">
+<title>밤의 서재 — 장르 서가</title>
+<link rel="stylesheet" href="ui.css?v=7">
+</head>
+<body>
+<div id="bg"><span class="glow a"></span><span class="glow b"></span><span class="c"></span><span class="grain"></span></div>
+
+<div id="wrap">
+  <a class="back" href="index.html">‹ 장르 선택으로</a>
+
+  <div class="top">
+    <div class="brand">
+      <span class="mark" id="gEn">COLLECTION</span>
+      <span class="est" id="gKick">INTERACTIVE NOVELS</span>
+    </div>
+    <div class="total"><b id="gGot">0</b>/<span id="gMax">0</span><i>엔딩 수집</i></div>
+  </div>
+
+  <div class="hero">
+    <div class="rule"></div>
+    <h1 id="gName">서가</h1>
+    <p id="gDesc">한 권을 골라, 밤을 넘기세요.</p>
+  </div>
+
+  <div id="shelf">
+    <div class="sk"><i class="c"></i><i class="l"></i></div>
+    <div class="sk"><i class="c"></i><i class="l"></i></div>
+    <div class="sk"><i class="c"></i><i class="l"></i></div>
+  </div>
+
+  <div class="foot">
+    <span class="gold">밤의 서재</span> · <span id="gFoot"></span><br>
+    작품을 누르면 결말을 뺀 줄거리부터 보여 드립니다.
+  </div>
+</div>
+
+<script src="covers.js?v=7"></script>
+<script src="genres.js?v=7"></script>
+<script src="stories/catalog.js?v=7"></script>
+<script src="library.js?v=7"></script>
+<script>
+(function(){
+  'use strict';
+  var L = window.SGlib, key = L.param('g');
+  var g = L.genreOf(key) || (window.GENRES||[])[0];
+  var list = L.byGenre(g.key);
+
+  document.title = g.name + ' · 밤의 서재';
+  document.getElementById('gEn').textContent = g.en;
+  document.getElementById('gKick').textContent = '밤의 서재 · ' + list.length + ' VOLUMES';
+  document.getElementById('gName').textContent = g.name;
+  document.getElementById('gDesc').textContent = g.desc + '.';
+  document.getElementById('gFoot').textContent = g.name + ' ' + list.length + '권';
+  document.documentElement.style.setProperty('--accent', g.accent);
+
+  var max=0, got=0, html='';
+  for(var i=0;i<list.length;i++){ max += list[i].endings||0; got += L.countGot(list[i].endKey); }
+  document.getElementById('gGot').textContent = got;
+  document.getElementById('gMax').textContent = max;
+  for(var b=0;b<list.length;b++){ html += L.bookRow(list[b]); }
+  var shelf = document.getElementById('shelf');
+  shelf.innerHTML = html || '<div class="sk"><i class="l"></i></div>';
+
+  shelf.addEventListener('click', function(e){
+    var el=e.target;
+    while(el && el!==shelf && !el.getAttribute('data-id')) el=el.parentNode;
+    if(!el || el===shelf) return;
+    var id = el.getAttribute('data-id');
+    var book = null;
+    for(var i=0;i<list.length;i++){ if(list[i].id===id) book=list[i]; }
+    if(!book) return;
+    try{ if(navigator.vibrate) navigator.vibrate(6); }catch(err){}
+    L.openSheet(book);
+  });
+})();
+</script>
+</body>
+</html>

@@ -6,108 +6,9 @@
 <meta name="theme-color" content="#05060b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="description" content="밤의 서재 — 다섯 권의 인터랙티브 소설. 선택이 결말을 바꿉니다.">
-<title>밤의 서재 — 다섯 권의 밤</title>
-<style>
-:root{
-  --fg:#eceaf3; --dim:#8d8a9f; --faint:#5d5a6e; --line:rgba(255,255,255,.10);
-  --gold:#c9b48a; --accent:#8ea6ff;
-}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-html,body{margin:0;padding:0;background:#05060b;color:var(--fg);
-  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
-  -webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased;}
-body{min-height:100%;overscroll-behavior-y:none;}
-.serif{font-family:"AppleMyungjo","Nanum Myeongjo","Apple SD Gothic Neo",serif;}
-
-/* background */
-#bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:#05060b;}
-#bg .glow{position:absolute;border-radius:50%;filter:blur(10px);opacity:.8;}
-#bg .a{width:100vmax;height:100vmax;left:-40vmax;top:-52vmax;
-  background:radial-gradient(circle,rgba(52,66,138,.30),rgba(0,0,0,0) 62%);animation:dr1 34s ease-in-out infinite alternate;}
-#bg .b{width:86vmax;height:86vmax;right:-40vmax;bottom:-40vmax;
-  background:radial-gradient(circle,rgba(104,62,120,.22),rgba(0,0,0,0) 62%);animation:dr2 41s ease-in-out infinite alternate;}
-#bg .c{position:absolute;inset:0;
-  background:radial-gradient(120% 80% at 50% 0%,rgba(0,0,0,0) 30%,rgba(5,6,11,.85) 100%);}
-#bg .grain{position:absolute;inset:0;opacity:.05;mix-blend-mode:screen;
-  background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.6) 0 1px,rgba(0,0,0,0) 1px 3px);}
-@keyframes dr1{0%{transform:translate3d(0,0,0)}100%{transform:translate3d(4vmax,3vmax,0)}}
-@keyframes dr2{0%{transform:translate3d(0,0,0)}100%{transform:translate3d(-4vmax,-3vmax,0)}}
-
-#wrap{position:relative;z-index:1;max-width:720px;margin:0 auto;
-  padding:calc(26px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right))
-          calc(30px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left));}
-
-/* header */
-.top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:38px;}
-.brand{display:flex;flex-direction:column;gap:7px;}
-.brand .mark{font-size:12px;letter-spacing:5px;color:var(--gold);opacity:.9;}
-.brand .est{font-size:9.5px;letter-spacing:2.4px;color:var(--faint);}
-.total{text-align:right;font-size:10px;letter-spacing:1.6px;color:var(--faint);padding-top:2px;}
-.total b{color:var(--fg);font-size:15px;letter-spacing:0;font-variant-numeric:tabular-nums;}
-.total i{display:block;font-style:normal;margin-top:4px;color:var(--faint);}
-
-/* hero */
-.hero{margin-bottom:34px;}
-.hero .rule{width:38px;height:1px;background:var(--gold);opacity:.6;margin-bottom:20px;}
-.hero h1{margin:0 0 14px;font-family:"AppleMyungjo","Nanum Myeongjo",serif;
-  font-size:34px;line-height:1.28;letter-spacing:-.6px;font-weight:400;
-  background:linear-gradient(180deg,#ffffff,#b9bcd4);-webkit-background-clip:text;background-clip:text;
-  -webkit-text-fill-color:transparent;}
-.hero p{margin:0;font-size:13px;line-height:1.95;color:var(--dim);letter-spacing:-.1px;}
-
-/* shelf */
-#shelf{display:flex;flex-direction:column;border-top:1px solid var(--line);}
-.book{appearance:none;font-family:inherit;text-align:left;color:inherit;cursor:pointer;
-  display:flex;gap:16px;align-items:stretch;width:100%;
-  padding:20px 4px 20px 0;border:0;border-bottom:1px solid var(--line);background:transparent;
-  position:relative;transition:background .25s ease,transform .18s ease;}
-.book:active{background:rgba(255,255,255,.035);transform:scale(.995);}
-.book .spine{position:absolute;left:-20px;top:18px;bottom:18px;width:2px;border-radius:2px;
-  background:var(--c,#8ea6ff);opacity:.55;}
-.book .cover{position:relative;flex:0 0 118px;height:66px;border-radius:7px;overflow:hidden;
-  background:#0b0d15;border:1px solid rgba(255,255,255,.09);box-shadow:0 6px 18px rgba(0,0,0,.55);}
-.book .cover img{width:100%;height:100%;object-fit:cover;display:block;opacity:.94;
-  transition:opacity .3s ease,transform .6s ease;}
-.book:active .cover img{opacity:1;transform:scale(1.04);}
-.book .cover .no{position:absolute;left:6px;bottom:5px;font-size:9px;letter-spacing:1px;color:#fff;
-  opacity:.85;text-shadow:0 1px 4px rgba(0,0,0,.9);font-variant-numeric:tabular-nums;}
-.book .meta{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:5px;}
-.book .genre{font-size:9.5px;letter-spacing:2.2px;color: var(--c,#8ea6ff);opacity:.85;}
-.book .tt{font-family:"AppleMyungjo","Nanum Myeongjo",serif;font-size:19px;line-height:1.35;
-  letter-spacing:-.3px;color:#f0eef7;word-break:keep-all;}
-.book .sb{font-size:10px;letter-spacing:2.6px;color:var(--faint);margin-top:-1px;}
-.book .hook{font-size:12px;line-height:1.6;color:#8f8ca2;margin-top:3px;word-break:keep-all;
-  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
-.book .foot{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:10px;color:var(--faint);letter-spacing:.6px;}
-.book .dots{letter-spacing:2px;color:var(--c,#8ea6ff);opacity:.85;font-size:8px;}
-.book .dots .off{color:#2b2a38;}
-.book .cont{color:#e6dcc4;border:1px solid rgba(201,180,138,.4);border-radius:999px;
-  padding:2px 8px;font-size:9px;letter-spacing:1px;}
-.book .new{color:#12131c;background:var(--gold);border-radius:999px;padding:2px 7px;font-size:9px;font-weight:700;letter-spacing:.6px;}
-.book .rt{color:#9aa0b8;border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:2px 7px;font-size:9px;letter-spacing:.6px;}
-
-/* footer */
-.foot{margin-top:30px;font-size:10.5px;line-height:1.9;color:#4e4b5e;letter-spacing:.4px;text-align:center;}
-.foot .gold{color:#8a7c5e;}
-
-/* loading skeleton */
-.sk{height:106px;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:20px 0;}
-.sk i{display:block;background:rgba(255,255,255,.045);border-radius:6px;animation:sh 1.6s ease-in-out infinite;}
-.sk .c{width:118px;height:66px;}
-.sk .l{flex:1;height:14px;margin-left:16px;max-width:240px;}
-@keyframes sh{0%,100%{opacity:.5}50%{opacity:1}}
-
-@media (max-width:400px){
-  .hero h1{font-size:29px;}
-  .book .cover{flex-basis:96px;height:54px;}
-  .book .tt{font-size:17px;}
-  .book{gap:13px;}
-}
-@media (prefers-reduced-motion: reduce){
-  *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;}
-}
-</style>
+<meta name="description" content="밤의 서재 — 다섯 장르, 스물다섯 권의 인터랙티브 소설. 선택이 결말을 바꿉니다.">
+<title>밤의 서재 — 스물다섯 권의 밤</title>
+<link rel="stylesheet" href="ui.css?v=7">
 </head>
 <body>
 <div id="bg"><span class="glow a"></span><span class="glow b"></span><span class="c"></span><span class="grain"></span></div>
@@ -116,98 +17,79 @@ body{min-height:100%;overscroll-behavior-y:none;}
   <div class="top">
     <div class="brand">
       <span class="mark">밤 의 서 재</span>
-      <span class="est">INTERACTIVE NOVEL LIBRARY</span>
+      <span class="est">INTERACTIVE NOVEL LIBRARY · 25 VOLUMES</span>
     </div>
     <div class="total"><b id="totalEnd">0</b>/<span id="totalMax">0</span><i>엔딩 수집</i></div>
   </div>
 
   <div class="hero">
     <div class="rule"></div>
-    <h1>다섯 권의 밤</h1>
-    <p>한 권을 골라, 밤을 넘기세요.<br>모든 선택은 저장되고, 결말은 다섯 갈래로 갈라집니다.</p>
+    <h1>스물다섯 권의 밤</h1>
+    <p>다섯 개의 서가, 스물다섯 권의 이야기.<br>장르를 고르고, 한 권을 펼치세요. 결말은 당신의 선택이 정합니다.</p>
   </div>
 
-  <div id="shelf">
+  <div id="genres">
     <div class="sk"><i class="c"></i><i class="l"></i></div>
     <div class="sk"><i class="c"></i><i class="l"></i></div>
-    <div class="sk"><i class="c"></i><i class="l"></i></div>
+  </div>
+
+  <div id="resumeWrap" style="display:none">
+    <div class="shead"><h2>이어 읽는 중</h2><span>CONTINUE</span></div>
+    <div id="resume"></div>
   </div>
 
   <div class="foot">
-    <span class="gold">밤의 서재</span> · 다섯 권의 이야기<br>
+    <span class="gold">밤의 서재</span> · 다섯 장르 스물다섯 권<br>
     진행 상황과 엔딩 도감은 이 기기에만 저장됩니다.
   </div>
 </div>
 
-<script src="stories/catalog.js"></script>
+<script src="covers.js?v=7"></script>
+<script src="genres.js?v=7"></script>
+<script src="stories/catalog.js?v=7"></script>
+<script src="library.js?v=7"></script>
 <script>
 (function(){
   'use strict';
-  var CAT = window.CATALOG || [];
-
-  function countGot(endKey){
-    try{
-      var r = localStorage.getItem(endKey);
-      if(!r) return 0;
-      var o = JSON.parse(r), n = 0;
-      for(var k in o){ if(o[k]) n++; }
-      return n;
-    }catch(e){ return 0; }
-  }
-  function hasSave(saveKey){
-    try{
-      var r = localStorage.getItem(saveKey);
-      if(!r) return false;
-      var o = JSON.parse(r);
-      return !!(o && o.scene);
-    }catch(e){ return false; }
-  }
-  function esc(s){
-    return String(s==null?'':s).replace(/[&<>"]/g, function(c){
-      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];
-    });
-  }
-
-  var shelf = document.getElementById('shelf');
-  var html = '', totalGot = 0, totalMax = 0;
-
+  var G = window.GENRES||[], CAT = window.CATALOG||[], L = window.SGlib;
+  var wrap = document.getElementById('genres');
+  var html='', totalGot=0, totalMax=0;
   for(var i=0;i<CAT.length;i++){
-    var b = CAT[i];
-    var got = countGot(b.endKey);
-    var max = b.endings || 0;
-    totalGot += got; totalMax += max;
-    var dots = '';
-    for(var d=0; d<max; d++){ dots += '<span class="'+(d<got?'':'off')+'">●</span>'; }
-    var cont = hasSave(b.save) ? '<span class="cont">이어 읽기</span>' : '';
-    var first = (i===1) ? '<span class="new">새 작품</span>' : '';
-    html +=
-      '<button class="book" data-id="'+esc(b.id)+'" style="--c:'+esc(b.accent)+'">'
-      +  '<span class="spine"></span>'
-      +  '<span class="cover"><img src="'+esc(b.cover)+'" alt="" loading="lazy" decoding="async"><span class="no">'+esc(b.noText)+'</span></span>'
-      +  '<span class="meta">'
-      +    '<span class="genre">'+esc(b.genre)+'</span>'
-      +    '<span class="tt">'+esc(b.title)+'</span>'
-      +    '<span class="sb">'+esc(b.sub)+'</span>'
-      +    '<span class="hook">'+esc(b.hook)+'</span>'
-      +    '<span class="foot"><span class="dots">'+dots+'</span><span>엔딩 '+got+'/'+max+'</span>'+ (b.routes>1 ? '<span class="rt">루트 '+b.routes+'</span>' : '') +cont+first+'</span>'
-      +  '</span>'
-      + '</button>';
+    totalGot += L.countGot(CAT[i].endKey);
+    totalMax += CAT[i].endings||0;
   }
-  shelf.innerHTML = html || '<div class="sk"><i class="l"></i></div>';
+  for(var g=0; g<G.length; g++){ html += L.genreCard(G[g]); }
+  wrap.innerHTML = html || '<div class="sk"><i class="l"></i></div>';
   document.getElementById('totalEnd').textContent = totalGot;
   document.getElementById('totalMax').textContent = totalMax;
 
-  shelf.addEventListener('click', function(e){
-    var el = e.target;
-    while(el && el !== shelf && !el.getAttribute('data-id')) el = el.parentNode;
-    if(!el || el === shelf) return;
-    var id = el.getAttribute('data-id');
-    if(!id) return;
-    try{
-      if(window.navigator && navigator.vibrate) navigator.vibrate(6);
-    }catch(err){}
-    location.href = 'play.html?s=' + encodeURIComponent(id);
+  wrap.addEventListener('click', function(e){
+    var el=e.target;
+    while(el && el!==wrap && !el.getAttribute('data-g')) el=el.parentNode;
+    if(!el || el===wrap) return;
+    try{ if(navigator.vibrate) navigator.vibrate(6); }catch(err){}
+    location.href = 'genre.html?g=' + encodeURIComponent(el.getAttribute('data-g'));
   });
+
+  /* 이어 읽는 중 */
+  var res = CAT.filter(function(b){ return L.hasSave(b.save); });
+  if(res.length){
+    res.sort(function(a,b){
+      var sa=L.readSave(a.save), sb=L.readSave(b.save);
+      return (sb&&sb.ts?sb.ts:0) - (sa&&sa.ts?sa.ts:0);
+    });
+    var rh='';
+    for(var r=0;r<Math.min(res.length,3);r++){
+      var b=res[r], sv=L.readSave(b.save), got=L.countGot(b.endKey);
+      rh += '<a class="res" href="play.html?s='+encodeURIComponent(b.id)+'">'
+        + '<span class="th"><img src="'+L.esc(L.coverOf(b))+'" alt=""></span>'
+        + '<span class="tx"><b>'+L.esc(b.title)+'</b>'
+        + '<span>'+L.esc((L.genreOf(b.genreKey)||{}).en||b.genre||'')+' · 엔딩 '+got+'/'+(b.endings||0)+'</span></span>'
+        + '<span class="go">계속 ›</span></a>';
+    }
+    document.getElementById('resume').innerHTML = rh;
+    document.getElementById('resumeWrap').style.display = '';
+  }
 })();
 </script>
 </body>

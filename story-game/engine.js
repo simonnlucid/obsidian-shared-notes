@@ -16,6 +16,14 @@ var ENDINGS = M.endings || {};
 var ART = M.art || {};
 var SCENE_ART = M.sceneArt || {};
 var END_ART = M.endingArt || {};
+/* 표지 아트웍: 이미지가 없는 새 작품은 SVG 플레이트를 즉석에서 쓴다 */
+if(window.SGart && M.coverArt){
+  if(!M.cover) M.cover = window.SGart.cover(M.coverArt);
+  if(!Object.keys(ART).length) ART = window.SGart.plates(M.coverArt);
+}
+var PLATE_BG = { danger:'c', cold:'b', snow:'b', tunnel:'b', dawn:'d', amber:'d', warm:'d', ember:'c', arena:'a', neon:'a' };
+function plateFor(bg){ return PLATE_BG[bg] || 'a'; }
+
 var SAVE = M.save || ('sg_' + M.id + '_save');
 var ENDK = M.endKey || ('sg_' + M.id + '_end');
 var ITEM_LABEL = M.itemLabel || '단서';
@@ -112,6 +120,7 @@ function readSave(){
 }
 function save(){
   if(!st) return;
+  st.ts = Date.now();
   try{ localStorage.setItem(SAVE, JSON.stringify(st)); }catch(e){}
 }
 function getEndings(){
@@ -306,7 +315,7 @@ function goto(id, opts){
   save();
   setHud();
   setMood(s.bg || 'night');
-  setArt(SCENE_ART[id] || s.art || M.coverKey);
+  setArt(SCENE_ART[id] || s.art || (M.coverArt ? plateFor(s.bg) : M.coverKey));
   if(!opts.noEffects && s.sfx && SFX[s.sfx]){ try{ SFX[s.sfx](); }catch(e){} }
   chBox.innerHTML = '';
   if(s.ch && s.ch !== lastChapter){ lastChapter = s.ch; showChap(s.ch); }
@@ -480,6 +489,10 @@ function paintTitle(){
   if(tl) tl.textContent = TENSION_LABEL;
   var oi = $('ovItemTitle');
   if(oi) oi.textContent = '모은 ' + ITEM_LABEL;
+  if(M.genreKey){
+    var tg=$('tGenreLink'); if(tg) tg.href = 'genre.html?g=' + encodeURIComponent(M.genreKey);
+    var mg=$('mGenre'); if(mg) mg.href = 'genre.html?g=' + encodeURIComponent(M.genreKey);
+  }
 }
 
 /* ---------------- init ---------------- */
@@ -529,8 +542,12 @@ function boot(){
   if($('artA') && $('artB')) artLayers = [$('artA'), $('artB')];
   setTimeout(preloadArt, 1200);
 
+  var forceNew = false;
+  try{ forceNew = new URLSearchParams(location.search).get('new')==='1'; }catch(e){}
+  if(forceNew){ try{ localStorage.removeItem(SAVE); }catch(e){} }
   if(hasSave()){ $('btnContinue').disabled=false; }
   renderGallery();
+  if(forceNew) setTimeout(startNew, 60);
 }
 
 function startNew(){

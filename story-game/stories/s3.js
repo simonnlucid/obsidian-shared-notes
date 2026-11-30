@@ -1,9 +1,10 @@
 /* 제3작 — 설산의 일곱 번째 열쇠 */
 window.STORIES = window.STORIES || {};
 window.STORIES.s3 = {
-  id:'s3', no:3,
+  id:'s3', no:2,
   title:'설산의 일곱 번째 열쇠', sub:'SEVEN KEYS, NO EXIT',
   kicker:'INTERACTIVE MYSTERY',
+  genreKey:'mystery', genreEN:'MYSTERY & DETECTION',
   genre:'정통 추리', tag:'DETECTIVE',
   cover:'images/s3-cover.webp',
   accent:'#9fc6e8', accent2:'#6f8fbf',
@@ -11,6 +12,7 @@ window.STORIES.s3 = {
   theme:'#070a10',
   desc:'폭설로 끊긴 산장, 일곱 개의 방, 여섯 명의 손님.\n열쇠판에는 여섯 개만 걸려 있었다.\n일곱 번째 열쇠는, 없는 방의 것이었다.',
   hook:'폭설로 고립된 산장에서 주인이 죽었다. 열쇠판에는 일곱 번째 열쇠가 없다.',
+  synopsis:'폭설로 끊긴 산장, 주인이 죽은 채 발견된 아침. 열쇠판에는 일곱 자리, 열쇠는 여섯 개. 눈은 발자국을 지우고, 여섯 명의 알리바이는 서로를 받쳐 준다. 일곱 번째 열쇠는 어느 방의 것인가.',
   start:'open',
   danger:'e_snow',
   tensionLabel:'의심', itemLabel:'단서',

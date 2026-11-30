@@ -1,9 +1,10 @@
 /* 제4작 — 자정의 편의점엔 시간이 흐르지 않는다 */
 window.STORIES = window.STORIES || {};
 window.STORIES.s4 = {
-  id:'s4', no:4,
+  id:'s4', no:11,
   title:'자정의 편의점엔 시간이 흐르지 않는다', sub:'24H / NO CLOCK',
   kicker:'INTERACTIVE FANTASY',
+  genreKey:'comedy', genreEN:'COMEDY & ODDITY',
   genre:'기묘한 판타지', tag:'FANTASY',
   cover:'images/s4-cover.webp',
   accent:'#ffd27a', accent2:'#8fd6c0',
@@ -11,6 +12,7 @@ window.STORIES.s4 = {
   theme:'#0a0906',
   desc:'야간 알바 첫날, 자정이 지나도 시계가 00:00에서 움직이지 않는다.\n손님은 계속 들어오는데, 아무도 나가지 않는다.\n매뉴얼에는 이렇게 적혀 있다. 「영수증은 함부로 찍지 마세요.」',
   hook:'자정에 멈춘 시계, 나가지 않는 손님, 그리고 영수증 한 장.',
+  synopsis:'야간 알바 첫날, 자정이 지나도 시계는 00:00에서 멈춰 있다. 손님은 물건을 사러 오지 않고, 영수증은 함부로 찍으면 안 된다고 매뉴얼에 적혀 있다. 나가려 하면 문이 다시 안쪽으로 열린다.',
   start:'open',
   danger:'e_bad_name',
   tensionLabel:'기묘함', itemLabel:'기록',

@@ -1,9 +1,10 @@
 /* 제5작 — 종착역 없는 0번 승강장 */
 window.STORIES = window.STORIES || {};
 window.STORIES.s5 = {
-  id:'s5', no:5,
+  id:'s5', no:21,
   title:'종착역 없는 0번 승강장', sub:'PLATFORM ZERO',
   kicker:'INTERACTIVE THRILLER',
+  genreKey:'thriller', genreEN:'THRILLER & HORROR',
   genre:'서바이벌 스릴러', tag:'THRILLER',
   cover:'images/s5-cover.webp',
   accent:'#8f9bb3', accent2:'#5f6d8a',
@@ -11,6 +12,7 @@ window.STORIES.s5 = {
   theme:'#05070a',
   desc:'23시 57분, 9호선 막차.\n눈을 떴을 때 객실에는 아무도 없었다.\n안내방송이 말한다. 「이번 역은, 이번 역은, 이번 역은.」',
   hook:'막차에서 깨어나니 아무도 없다. 열차는 멈추지 않고, 역 이름은 사라진다.',
+  synopsis:'23시 57분 9호선 막차. 눈을 뜨니 객실에는 아무도 없다. 안내방송은 같은 문장을 반복하고 창밖에는 역이 없다. 그리고 아주 정중한 목소리가 내 이름을 부른다.',
   start:'open',
   danger:'e_name',
   tensionLabel:'공포', itemLabel:'단서',

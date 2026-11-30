@@ -171,8 +171,10 @@ button.ch.pin{position:sticky;bottom:0;z-index:2;background:rgba(48,17,23,.95);b
   background:linear-gradient(180deg,#ffffff,#a9b1d8);-webkit-background-clip:text;background-clip:text;
   -webkit-text-fill-color:transparent;}
 #title .time{font-size:13px;color:#8f9ad0;letter-spacing:6px;margin-top:12px;font-variant-numeric:tabular-nums;}
-#title .desc{font-size:13.5px;color:#8e8ba3;line-height:1.85;margin:22px 0 30px;max-width:300px;letter-spacing:-.2px;}
+#title .desc{font-size:13.5px;color:#8e8ba3;line-height:1.85;margin:22px 0 30px;max-width:310px;letter-spacing:-.2px;word-break:keep-all;}
 #title .btns{display:flex;flex-direction:column;gap:10px;width:100%;max-width:290px;}
+.tMini{display:block;margin-top:4px;font-size:10.5px;letter-spacing:1.2px;color:#6f6c82;text-decoration:none;}
+.tMini:active{color:#9b98ad;}
 #title .foot{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));font-size:10.5px;color:#4e4b5e;letter-spacing:.5px;}
 .btnMain{appearance:none;font-family:inherit;font-size:16px;font-weight:600;letter-spacing:-.2px;
   padding:16px 18px;border-radius:15px;border:1px solid rgba(142,166,255,.4);
@@ -272,6 +274,7 @@ a.ch:active{background:rgba(255,255,255,.13);}
     <button class="btnSub" id="btnContinue" disabled>이어서 하기</button>
     <button class="btnSub" id="btnGallery">엔딩 도감 <span id="galCount">0/7</span></button>
     <a class="btnSub linkBtn" href="index.html">서재로 돌아가기</a>
+    <a class="tMini" id="tGenreLink" href="index.html">같은 장르의 다른 작품 ›</a>
   </div>
   <div class="foot">모든 선택은 저장됩니다 · 소리를 켜고 하시길 권합니다</div>
 </div>
@@ -289,6 +292,7 @@ a.ch:active{background:rgba(255,255,255,.13);}
     <button class="ch small" id="mLog"><span class="n">☰</span>지나온 선택 보기</button>
     <button class="ch small" id="mMute"><span class="n">♪</span>소리 끄기 / 켜기</button>
     <a class="ch small" href="index.html"><span class="n">⌂</span>서재로 돌아가기</a>
+    <a class="ch small" id="mGenre" href="index.html"><span class="n">❖</span>같은 장르 더 보기</a>
     <button class="ch small danger" id="mRestart"><span class="n">↺</span>처음부터 다시 하기</button>
   </div>
 </div>
@@ -332,10 +336,11 @@ window.__STORY_ID = (function(){
   }catch(e){ return 's1'; }
 })();
 </script>
+<script src="covers.js?v=7"></script>
 <script>
 (function(){
   function fail(){ var e=document.getElementById('loadErr'); if(e) e.style.display='flex'; }
-  var VER = '6';
+  var VER = '7';
   var s = document.createElement('script');
   s.src = 'stories/' + encodeURIComponent(window.__STORY_ID) + '.js?v=' + VER;
   s.onerror = fail;

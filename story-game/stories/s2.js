@@ -1,9 +1,10 @@
 /* 제2작 — 스타 파크: 마지막 불꽃 */
 window.STORIES = window.STORIES || {};
 window.STORIES.s2 = {
-  id:'s2', no:2,
+  id:'s2', no:6,
   title:'스타 파크', sub:'마지막 불꽃 — SHOWDOWN 03:00',
   kicker:'INTERACTIVE ACTION',
+  genreKey:'action', genreEN:'ACTION & BRAWL',
   genre:'액션 어드벤처', tag:'ACTION',
   cover:'images/s2-cover.webp',
   accent:'#ff9c5b', accent2:'#ff4a6a',
@@ -11,6 +12,7 @@ window.STORIES.s2 = {
   theme:'#0d0709',
   desc:'폐장 3분 전, 스타 파크의 마지막 쇼가 시작됐다.\n참가자 열 명. 생존자 한 명.\n셔터는 이미 내려갔다.',
   hook:'폐장 3분 전, 파크 전체가 하나의 쇼다운이 된다. 부시가 움직이고, 관객석은 비어 있다.',
+  synopsis:'폐장 3분 전, 스타 파크의 조명이 하나의 아레나로 바뀐다. 참가자 열 명, 생존자 한 명, 셔터는 이미 내려갔다. 부시가 움직이고 관객석은 비어 있다. 마지막 불꽃이 꺼지기 전에 누가 문을 열 수 있을까.',
   start:'open',
   danger:'end_loop',
   tensionLabel:'긴장', itemLabel:'장비',
