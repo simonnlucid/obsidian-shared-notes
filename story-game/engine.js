@@ -321,7 +321,7 @@ function goto(id, opts){
   if(s.ch && s.ch !== lastChapter){ lastChapter = s.ch; showChap(s.ch); }
   var lines = (st.visits[id] > 1 && s.again) ? s.again : s.lines;
   revealLines(lines, function(){
-    if(s.end){ finishEnding(s.end); return; }
+    if(s.end){ showEndingPrompt(s.end); return; }
     showChoices(s);
   });
   if(M.danger && st.tension >= 100 && id !== M.danger && !s.end){
@@ -387,21 +387,64 @@ function toast(msg){
   toastTimer=setTimeout(function(){ t.classList.remove('on'); }, 1700);
 }
 
-function finishEnding(key){
+/* ---------------- ending ----------------
+   엔딩 장면을 다 읽으면 곧바로 결과 카드를 띄우지 않고 '끝내기' 버튼을 세운다.
+   버튼을 누르면 그때 이번 엔딩이 작품 전체 N개 중 몇 번인지 보여 준다.
+   번호 = 작품이 정의한 엔딩 순서(Object.keys(ENDINGS))이며 엔딩 도감의 번호와 같다. */
+var endOrder = null, pendingEnd = null;
+function endingOrder(){
+  if(!endOrder) endOrder = Object.keys(ENDINGS);
+  return endOrder;
+}
+function showEndingPrompt(key){
+  chBox.innerHTML = '';
+  var order = endingOrder();
+  var i = order.indexOf(key);
+  var no = i >= 0 ? i + 1 : 0;
+  var total = order.length;
+  /* 읽은 엔딩은 도감에 남긴다 — 끝내기를 누르기 전에 앱을 닫아도 기록은 남도록 */
   var isNew = unlockEnding(key);
-  var e = ENDINGS[key] || {title:key, sub:''};
+  pendingEnd = { key:key, isNew:isNew, no:no, total:total };
+  try{ localStorage.removeItem(SAVE); }catch(err){}
+  setHud();
+
+  var hint = document.createElement('div');
+  hint.className = 'epHint';
+  hint.textContent = '이야기가 끝났습니다';
+  chBox.appendChild(hint);
+
+  var b = document.createElement('button');
+  b.className = 'ch fin';
+  b.id = 'btnFinish';
+  b.innerHTML = '<span class="n">✦</span><span>끝내기</span>';
+  b.addEventListener('click', function(){
+    ensureAudio(); SFX.click();
+    chBox.innerHTML = '';
+    finishEnding();
+  });
+  chBox.appendChild(b);
+  stage.scrollTop = stage.scrollHeight;
+}
+
+function finishEnding(){
+  var p = pendingEnd;
+  if(!p) return;
+  var e = ENDINGS[p.key] || {title:p.key, sub:''};
+  var no = p.no, total = p.total;
   setTimeout(function(){
-    $('endTag').textContent = 'ENDING ' + (Object.keys(ENDINGS).indexOf(key)+1) + ' / ' + Object.keys(ENDINGS).length;
+    $('endTag').textContent = 'ENDING ' + (no > 0 ? no : '?') + ' / ' + total;
+    $('endNum').textContent = no > 0 ? String(no) : '?';
+    $('endOf').textContent = no > 0 ? ('총 ' + total + '개 엔딩 중 ' + no + '번째') : ('전체 ' + total + '개 엔딩');
     $('endTitle').textContent = e.title;
     $('endSub').textContent = e.sub || '';
-    $('endNew').style.display = isNew ? 'inline-block' : 'none';
+    $('endNew').style.display = p.isNew ? 'inline-block' : 'none';
     var er = $('endRoute');
     if(er){
-      var rname = (M.routes && st.route) ? M.routes[st.route] : '';
+      var rname = (M.routes && st && st.route) ? M.routes[st.route] : '';
       er.textContent = rname ? ('ROUTE · ' + rname) : '';
       er.style.display = rname ? 'block' : 'none';
     }
-    var ek = END_ART[e.end || key] || SCENE_ART[st.scene] || (M.coverArt ? plateFor('dawn') : null);
+    var ek = END_ART[e.end || p.key] || (st && SCENE_ART[st.scene]) || (M.coverArt ? plateFor('dawn') : null);
     if(ek && ART[ek]){
       $('endCard').style.backgroundImage = 'linear-gradient(180deg,rgba(4,5,10,.55) 0%,rgba(4,5,10,.86) 58%,rgba(4,5,10,.97) 100%), radial-gradient(circle at 50% 35%,rgba(40,45,90,.45),rgba(3,4,8,.96) 72%), url("' + ART[ek] + '")';
       $('endCard').style.backgroundSize = 'cover, cover, cover';
@@ -409,9 +452,9 @@ function finishEnding(key){
       $('endCard').style.backgroundRepeat = 'no-repeat';
     }
     $('endCard').classList.add('on');
+    $('endCard').scrollTop = 0;
     SFX.end();
-    try{ localStorage.removeItem(SAVE); }catch(err){}
-  }, 500);
+  }, 380);
 }
 
 /* ---------------- panels ---------------- */
@@ -524,6 +567,7 @@ function boot(){
     if(confirm('처음부터 다시 시작할까요? 지금까지의 진행은 사라집니다.')){ $('ovMenu').classList.remove('on'); startNew(); }
   });
   $('endGallery').addEventListener('click', function(){ renderGallery(); $('ovGallery').classList.add('on'); });
+  $('endLog').addEventListener('click', function(){ SFX.click(); renderLog(); $('ovLog').classList.add('on'); });
   $('endRestart').addEventListener('click', function(){ $('endCard').classList.remove('on'); startNew(); });
 
   var closes=document.querySelectorAll('[data-close]');
@@ -552,6 +596,7 @@ function boot(){
 
 function startNew(){
   st = freshState();
+  pendingEnd = null;
   $('title').classList.add('off');
   $('endCard').classList.remove('on');
   lastChapter=null;
@@ -563,6 +608,7 @@ function continueGame(){
   if(!sv || !sv.scene || !STORY[sv.scene]) { toast('이어할 기록이 없습니다'); return; }
   sv.items = sv.items||[]; sv.flags = sv.flags||{}; sv.visits = sv.visits||{};
   st = sv;
+  pendingEnd = null;
   $('title').classList.add('off');
   $('endCard').classList.remove('on');
   lastChapter = STORY[st.scene].ch;

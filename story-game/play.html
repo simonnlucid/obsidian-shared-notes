@@ -116,6 +116,8 @@ button.ch.pin{position:sticky;bottom:0;z-index:2;background:rgba(48,17,23,.95);b
   background:rgba(4,5,10,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
   padding:calc(18px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));}
 .overlay.on{display:flex;}
+/* 엔딩 카드 위에서 도감을 열 수 있게 (카드가 z-index 40) */
+#ovGallery,#ovLog{z-index:46;}
 .ovHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
 .ovTitle{font-size:15px;font-weight:700;letter-spacing:.3px;color:#e9e8f4;}
 .ovBody{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;}
@@ -132,12 +134,27 @@ button.ch.pin{position:sticky;bottom:0;z-index:2;background:rgba(48,17,23,.95);b
 /* ending */
 #endCard{position:fixed;inset:0;z-index:40;display:none;flex-direction:column;align-items:center;
   justify-content:center;text-align:center;padding:26px;background-color:#04050a;
-  background-image:radial-gradient(circle at 50% 35%,rgba(40,45,90,.6),rgba(3,4,8,.99) 70%);}
+  background-image:radial-gradient(circle at 50% 35%,rgba(40,45,90,.6),rgba(3,4,8,.99) 70%);
+  overflow-y:auto;-webkit-overflow-scrolling:touch;}
+#endCard .tag,#endNo,#endOf,#endCard .new,#endRoute,#endCard h2,#endCard .sub,#endCard .btns,#endCard .endLog{flex:0 0 auto;}
+#endCard .endLog{appearance:none;-webkit-appearance:none;background:none;border:none;font-family:inherit;
+  font-size:12px;letter-spacing:.4px;color:#8f8ca2;padding:15px 0 2px;
+  text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.22);}
+#endCard .endLog:active{color:#cfd2e6;}
 #endCard.on{display:flex;animation:fadeIn .9s ease both;}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
-#endCard .tag{font-size:11px;letter-spacing:3px;color:#8ea6ff;margin-bottom:14px;}
+#endCard .tag{font-size:11px;letter-spacing:3px;color:#8ea6ff;margin-bottom:10px;}
 #endCard h2{margin:0 0 10px;font-size:26px;letter-spacing:-.5px;line-height:1.35;font-weight:700;}
 #endCard .sub{font-size:13px;color:#9b98ad;margin-bottom:26px;line-height:1.6;}
+/* 엔딩 번호 */
+#endNo{display:flex;align-items:flex-end;justify-content:center;gap:7px;margin:0 0 2px;
+  animation:endPop .75s cubic-bezier(.2,.9,.3,1) both;}
+@keyframes endPop{0%{opacity:0;transform:scale(.82)}60%{opacity:1;transform:scale(1.04)}100%{opacity:1;transform:scale(1)}}
+#endNo b{font-size:64px;line-height:.9;font-weight:800;letter-spacing:-3px;font-variant-numeric:tabular-nums;
+  background:linear-gradient(180deg,#ffffff 8%,var(--accent) 96%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+#endNo span{font-size:17px;font-weight:700;color:#d3d7ee;letter-spacing:-.4px;padding-bottom:6px;}
+#endOf{font-size:12px;color:#8d8aa2;letter-spacing:.5px;margin:0 0 14px;}
 #endCard .new{display:inline-block;font-size:11px;letter-spacing:1px;color:#12131c;background:#8ea6ff;
   padding:3px 9px;border-radius:6px;font-weight:700;margin-bottom:14px;}
 #endCard .btns{display:flex;flex-direction:column;gap:9px;width:100%;max-width:320px;}
@@ -231,6 +248,17 @@ a.ch:active{background:rgba(255,255,255,.13);}
   padding:14px 22px;border-radius:14px;background:rgba(255,255,255,.05);}
 #art img{background:#0a0c14;}
 #endRoute{display:none;font-size:10px;letter-spacing:2.2px;color:var(--accent);opacity:.92;margin-bottom:14px;}
+/* 엔딩 뒤 끝내기 버튼 */
+#choices .epHint{max-width:640px;width:100%;margin:0 auto;text-align:center;font-size:10.5px;
+  letter-spacing:2.4px;color:#8f8ca2;padding:4px 0 2px;animation:fadeUp .45s ease both;}
+button.ch.fin{justify-content:center;text-align:center;gap:7px;font-weight:700;font-size:16.5px;
+  min-height:58px;color:#f4f6ff;border:1px solid var(--accent);
+  background:linear-gradient(180deg,rgba(255,255,255,.15),rgba(255,255,255,.045));
+  box-shadow:0 10px 26px rgba(20,28,70,.5);animation:finIn .5s ease both;}
+button.ch.fin:active{background:rgba(255,255,255,.22);transform:scale(.985);}
+button.ch.fin .n{color:var(--accent);background:none;border:none;font-size:13px;width:auto;}
+@keyframes finIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@media (max-height:700px){ #endNo b{font-size:52px} #endCard h2{font-size:22px} #endCard .sub{margin-bottom:18px} }
 .logList{display:flex;flex-direction:column;gap:0;}
 .logRow{display:flex;gap:11px;padding:11px 2px;border-bottom:1px solid rgba(255,255,255,.07);font-size:13.5px;line-height:1.55;color:#c8c5d6;}
 .logRow .ln{flex:0 0 22px;color:var(--accent);font-size:10px;letter-spacing:.5px;padding-top:3px;font-variant-numeric:tabular-nums;}
@@ -308,7 +336,9 @@ a.ch:active{background:rgba(255,255,255,.13);}
 </div>
 
 <div id="endCard">
-  <div class="tag" id="endTag">ENDING 1 / 7</div>
+  <div class="tag" id="endTag">ENDING</div>
+  <div id="endNo"><b id="endNum">1</b><span>번 엔딩</span></div>
+  <div id="endOf">총 1개 엔딩 중 1번째</div>
   <div class="new" id="endNew">NEW</div>
   <div id="endRoute">ROUTE</div>
   <h2 id="endTitle">엔딩</h2>
@@ -318,6 +348,7 @@ a.ch:active{background:rgba(255,255,255,.13);}
     <button class="btnSub" id="endRestart">처음부터 다시 하기</button>
     <a class="btnSub linkBtn" href="index.html">서재로 돌아가기</a>
   </div>
+  <button class="endLog" id="endLog">지나온 선택 보기</button>
 </div>
 
 <div id="chapCard"><div id="chapText"></div></div>
@@ -336,11 +367,11 @@ window.__STORY_ID = (function(){
   }catch(e){ return 's1'; }
 })();
 </script>
-<script src="covers.js?v=8"></script>
+<script src="covers.js?v=9"></script>
 <script>
 (function(){
   function fail(){ var e=document.getElementById('loadErr'); if(e) e.style.display='flex'; }
-  var VER = '8';
+  var VER = '9';
   var s = document.createElement('script');
   s.src = 'stories/' + encodeURIComponent(window.__STORY_ID) + '.js?v=' + VER;
   s.onerror = fail;
