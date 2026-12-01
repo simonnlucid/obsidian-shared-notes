@@ -1,0 +1,1591 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07080f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>⚔️ 32강 괴수 배틀 아레나</title>
+<style>
+  :root{
+    --bg:#07080f; --bg2:#0d1120; --card:#141a2c; --card2:#1b2237;
+    --line:rgba(140,160,220,.18); --txt:#eef1ff; --dim:#98a2c4;
+    --accent:#57e0ff; --accent2:#ff5fd2; --gold:#ffd75e;
+    --safe-b: env(safe-area-inset-bottom, 0px);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+    overflow-x:hidden; overscroll-behavior-y:none; touch-action:manipulation;
+    -webkit-text-size-adjust:100%;
+  }
+  #app{max-width:480px;margin:0 auto;min-height:100dvh;position:relative;overflow-x:hidden;
+       background:radial-gradient(120% 60% at 50% 0%, #141a30 0%, #080a13 60%, #05060b 100%);}
+  .screen{display:none;padding:0 14px calc(18px + var(--safe-b));}
+  .screen.on{display:block;}
+
+  /* ---------- top bar ---------- */
+  .topbar{display:flex;align-items:center;gap:8px;padding:12px 14px 10px;position:sticky;top:0;z-index:30;
+          background:linear-gradient(#080a13 70%, rgba(8,10,19,0));}
+  .topbar h1{font-size:15px;margin:0;letter-spacing:.4px;font-weight:800;flex:1;text-align:center;}
+  .icon-btn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:rgba(30,38,60,.7);
+            color:var(--txt);font-size:17px;display:flex;align-items:center;justify-content:center;padding:0;}
+  .icon-btn:active{transform:scale(.94);}
+  .icon-btn.ghost{opacity:0;pointer-events:none;}
+
+  /* ---------- shared ---------- */
+  .btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:50px;border-radius:14px;
+       border:1px solid rgba(120,200,255,.35);background:linear-gradient(180deg,#20304f,#141d33);color:var(--txt);
+       font-size:16px;font-weight:800;letter-spacing:.2px;cursor:pointer;}
+  .btn:active{transform:scale(.98);}
+  .btn.primary{background:linear-gradient(180deg,#3de0ff,#1b8fd6);color:#04121b;border-color:#8df0ff;
+               box-shadow:0 6px 22px rgba(60,200,255,.28);}
+  .btn.magenta{background:linear-gradient(180deg,#ff6fdc,#b530af);color:#1b0416;border-color:#ffb0ec;}
+  .btn.ghost{background:rgba(30,38,58,.6);border-color:var(--line);}
+  .btn:disabled{opacity:.42;}
+  .row{display:flex;gap:8px;}
+  .chip{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;
+        color:#0a0c14;background:var(--c,#8fd6ff);}
+
+  /* ---------- home ---------- */
+  .hero{position:relative;margin-top:6px;border-radius:20px;overflow:hidden;padding:22px 18px 18px;
+        border:1px solid var(--line);
+        background:radial-gradient(90% 80% at 50% 0%, rgba(120,80,255,.36), transparent 70%),
+                   radial-gradient(70% 60% at 80% 100%, rgba(255,80,180,.22), transparent 70%),
+                   linear-gradient(180deg,#161d33,#0b0f1c);}
+  .hero h2{margin:0;font-size:27px;line-height:1.15;letter-spacing:-.5px;}
+  .hero h2 em{font-style:normal;color:var(--accent);}
+  .hero p{margin:8px 0 0;color:var(--dim);font-size:12.5px;line-height:1.5;}
+  .hero .parade{display:flex;gap:4px;margin-top:14px;height:56px;overflow:hidden;border-radius:12px;}
+  .hero .parade img{width:44px;height:56px;object-fit:contain;opacity:.9;flex:0 0 auto;
+                    filter:drop-shadow(0 2px 6px rgba(0,0,0,.6));animation:bob 3s ease-in-out infinite;}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+  .menu{display:flex;flex-direction:column;gap:10px;margin-top:14px;}
+  .menu .btn{justify-content:flex-start;padding:0 16px;font-size:16px;min-height:58px;}
+  .menu .btn .big{font-size:20px;margin-right:4px;}
+  .menu .btn small{display:block;font-size:11px;font-weight:600;color:var(--dim);margin-top:1px;}
+  .menu .btn span:last-child{flex:1;text-align:left;}
+  .menu .btn.magenta small{color:rgba(27,4,22,.78);}
+  .menu .btn.primary small{color:rgba(4,18,27,.72);}
+  .stat-strip{display:flex;gap:8px;margin-top:12px;}
+  .stat-strip div{flex:1;background:rgba(26,33,52,.7);border:1px solid var(--line);border-radius:12px;padding:9px 10px;}
+  .stat-strip b{display:block;font-size:17px;}
+  .stat-strip span{font-size:10.5px;color:var(--dim);}
+  .foot{margin-top:16px;text-align:center;color:#5c6690;font-size:10.5px;line-height:1.6;}
+
+  /* ---------- bracket ---------- */
+  .bhead{display:flex;gap:8px;align-items:center;margin:2px 0 8px;flex-wrap:wrap;}
+  .bhead .pill{font-size:11px;font-weight:800;padding:5px 10px;border-radius:999px;background:rgba(60,80,130,.35);
+               border:1px solid var(--line);color:#b8c6ea;}
+  .bracket-wrap{position:relative;border:1px solid var(--line);border-radius:16px;background:
+      linear-gradient(180deg,rgba(18,24,40,.9),rgba(10,13,24,.9));overflow:hidden;}
+  .bracket-wrap:after{content:'';position:absolute;top:0;right:0;bottom:0;width:26px;pointer-events:none;
+      background:linear-gradient(90deg,rgba(10,13,24,0),rgba(10,13,24,.92));}
+  #bracket{display:flex;gap:10px;overflow:auto;padding:12px 10px 14px;height:min(56dvh,470px);
+           -webkit-overflow-scrolling:touch;scrollbar-width:none;}
+  #bracket::-webkit-scrollbar{display:none;}
+  .rnd{flex:0 0 auto;width:112px;display:flex;flex-direction:column;gap:6px;}
+  .rnd > *{flex:0 0 auto;}
+  .rnd h4{margin:0 0 2px;font-size:10.5px;color:var(--dim);font-weight:800;letter-spacing:.6px;text-align:center;}
+  .rnd .spacer{height:0;}
+  .mt{border:1px solid rgba(120,150,210,.16);border-radius:9px;background:rgba(24,31,50,.85);overflow:hidden;flex:0 0 auto;}
+  .mt.cur{border-color:rgba(87,224,255,.75);box-shadow:0 0 0 1px rgba(87,224,255,.25),0 0 14px rgba(87,224,255,.16);}
+  .mt.done{opacity:.92;}
+  .mt.pending{cursor:pointer;}
+  .mt .p{display:flex;align-items:center;gap:5px;padding:3px 5px;height:26px;}
+  .mt .p + .p{border-top:1px solid rgba(120,150,210,.1);}
+  .mt .p img{width:19px;height:19px;object-fit:contain;flex:0 0 auto;}
+  .mt .p span{font-size:9.5px;line-height:1.1;color:#cfd8f5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;}
+  .mt .p.win span{color:#fff;font-weight:800;}
+  .mt .p.lose span{color:#6b769a;text-decoration:line-through;}
+  .mt .p.empty span{color:#4c5573;}
+  .champ-card{flex:0 0 auto;width:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+              gap:6px;border:1px dashed rgba(255,215,94,.4);border-radius:12px;padding:10px 6px;min-height:120px;
+              background:radial-gradient(60% 60% at 50% 30%, rgba(255,215,94,.16), transparent 70%);}
+  .champ-card .cup{font-size:26px;}
+  .champ-card b{font-size:9.5px;color:#ffe9a8;text-align:center;line-height:1.25;}
+  .champ-card img{width:52px;height:52px;object-fit:contain;}
+  .bhint{font-size:10.5px;color:#5f6a90;text-align:center;margin:6px 0 0;}
+  .bactions{display:flex;flex-direction:column;gap:8px;margin-top:10px;}
+
+  /* ---------- battle ---------- */
+  .battle-top{display:flex;align-items:center;gap:8px;padding:0 0 8px;}
+  .bmeta{font-size:12px;font-weight:800;color:#bcc8ea;flex:1;}
+  .speeds{display:flex;gap:4px;}
+  .speeds button{width:38px;height:32px;border-radius:9px;border:1px solid var(--line);background:rgba(28,35,55,.8);
+                 color:#aab6d8;font-size:11.5px;font-weight:800;}
+  .speeds button.on{background:linear-gradient(180deg,#3de0ff,#1b8fd6);color:#04121b;border-color:#8df0ff;}
+  .hp-row{display:flex;align-items:flex-end;gap:8px;margin-bottom:8px;}
+  .hp-side{flex:1;min-width:0;}
+  .hp-name{display:flex;align-items:center;gap:4px;font-size:11.5px;font-weight:800;margin-bottom:3px;
+           white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .hp-side.right .hp-name{justify-content:flex-end;}
+  .hpbar{height:11px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden;border:1px solid rgba(255,255,255,.12);}
+  .hpbar i{display:block;height:100%;width:100%;border-radius:5px;transition:width .16s linear;
+           background:linear-gradient(90deg,#43e07a,#a6ff5c);}
+  .hp-side.right .hpbar i{float:right;background:linear-gradient(270deg,#43e07a,#a6ff5c);}
+  .hp-side.low .hpbar i{background:linear-gradient(90deg,#ff4d6d,#ff9d5c);}
+  .hp-side.right.low .hpbar i{background:linear-gradient(270deg,#ff4d6d,#ff9d5c);}
+  .gauge{height:2px;margin-top:4px;opacity:.9;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden;}
+  .gauge i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#ffd75e,#ff5fd2);transition:width .2s;}
+  .hp-side.right .gauge i{float:right;}
+  .vs{font-size:12px;font-weight:900;color:#6b769a;padding-bottom:14px;}
+  .arena{position:relative;width:100%;height:clamp(250px,45dvh,340px);border-radius:16px;overflow:hidden;
+         border:1px solid rgba(120,160,240,.22);background:#06070d;isolation:isolate;}
+  #cv{display:block;width:100%;height:100%;}
+  .cutin{position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;overflow:hidden;
+         transform:translateX(-102%);opacity:0;transition:transform .16s ease-out,opacity .16s;}
+  .cutin.on{transform:translateX(0);opacity:1;}
+  .cutin .bg{position:absolute;inset:0;
+      background:linear-gradient(100deg,#05070fee 0%,#0a0f1df2 52%,rgba(10,15,29,.72) 78%,rgba(10,15,29,.45) 100%);}
+  .cutin .bg:after{content:'';position:absolute;inset:0;opacity:.5;
+      background:repeating-linear-gradient(115deg,var(--c,#57e0ff) 0 2px,transparent 2px 16px);
+      -webkit-mask-image:linear-gradient(90deg,#000,transparent 65%);mask-image:linear-gradient(90deg,#000,transparent 65%);}
+  .cutin .glow{position:absolute;right:-16%;top:50%;width:70%;height:150%;transform:translateY(-50%);
+      background:radial-gradient(closest-side,var(--c,#57e0ff),transparent 72%);opacity:.34;}
+  .cutin .bar{position:absolute;left:0;right:0;top:50%;height:3px;transform:translateY(-50%);
+              background:linear-gradient(90deg,var(--c,#57e0ff),transparent 85%);opacity:.95;}
+  .cutin img{position:absolute;right:-2px;bottom:-8px;width:50%;height:108%;object-fit:contain;z-index:2;}
+  .cutin .txt{position:relative;z-index:3;padding-left:14px;max-width:62%;}
+  .cutin .lbl{display:inline-block;font-size:10px;font-weight:900;letter-spacing:3px;color:#0a0c14;
+              background:var(--c,#57e0ff);padding:2px 7px;border-radius:4px;}
+  .cutin .skill{display:block;font-size:26px;font-weight:900;line-height:1.05;margin-top:6px;letter-spacing:-.5px;
+                color:#fff;text-shadow:0 0 18px var(--c,#57e0ff),0 2px 0 rgba(0,0,0,.7);}
+  .cutin .who{display:block;font-size:11px;color:#cfd8f5;margin-top:6px;font-weight:700;}
+  .ko{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;
+      opacity:0;transform:scale(.4);transition:opacity .18s,transform .3s cubic-bezier(.2,1.6,.4,1);}
+  .ko.on{opacity:1;transform:scale(1);}
+  .ko b{font-size:52px;font-weight:900;font-style:italic;letter-spacing:-2px;color:#fff;
+        text-shadow:0 0 24px rgba(255,90,120,.9),0 4px 0 rgba(0,0,0,.55);}
+  .res{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+       background:radial-gradient(60% 70% at 50% 45%, rgba(20,26,48,.9), rgba(4,6,12,.86));}
+  .res.on{display:flex;}
+  .res img{width:124px;height:124px;object-fit:contain;filter:drop-shadow(0 6px 16px rgba(0,0,0,.7));}
+  .res .tag{font-size:10px;font-weight:900;letter-spacing:2px;color:#04121b;background:var(--gold);padding:2px 9px;border-radius:999px;}
+  .res b{font-size:20px;font-weight:900;}
+  .res p{margin:0;font-size:11px;color:#a9b4d6;}
+  .battle-btns{display:flex;flex-direction:column;gap:8px;margin-top:10px;}
+
+  /* ---------- dex ---------- */
+  .dex-head{display:flex;align-items:center;gap:8px;margin:2px 0 10px;}
+  .dex-head h3{margin:0;font-size:15px;flex:1;}
+  .dex-head span{font-size:11px;color:var(--dim);}
+  .dex-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  #dex-actions.sticky{position:sticky;bottom:0;padding:10px 0 calc(8px + var(--safe-b));
+      background:linear-gradient(180deg,rgba(8,10,19,0),rgba(8,10,19,.92) 38%);}
+  .dc{position:relative;border-radius:14px;border:1px solid var(--line);background:linear-gradient(180deg,#161d31,#0e1424);
+      padding:7px;text-align:left;color:var(--txt);cursor:pointer;overflow:hidden;}
+  .dc:active{transform:scale(.98);}
+  .dc .im{position:relative;height:104px;border-radius:10px;overflow:hidden;
+          background:radial-gradient(60% 60% at 50% 60%, rgba(90,110,180,.28), transparent 70%);}
+  .dc .im img{width:100%;height:100%;object-fit:contain;display:block;}
+  .dc b{display:block;font-size:11.5px;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .dc .mini{display:flex;gap:3px;margin-top:4px;font-size:8.5px;color:#8b96bb;}
+  .dc .mini span{white-space:nowrap;}
+  .dc .sel{position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:#57e0ff;color:#04121b;
+           font-size:12px;font-weight:900;display:none;align-items:center;justify-content:center;}
+  .dc.picked{border-color:#57e0ff;box-shadow:0 0 0 1px rgba(87,224,255,.5);}
+  .dc.picked .sel{display:flex;}
+
+  /* ---------- champion ---------- */
+  .champ{text-align:center;padding-top:6px;}
+  .champ .cup{font-size:52px;filter:drop-shadow(0 6px 20px rgba(255,215,94,.5));animation:bob 2.4s ease-in-out infinite;}
+  .champ h2{margin:2px 0 0;font-size:15px;letter-spacing:3px;color:var(--gold);font-weight:900;}
+  .champ .win-img{width:190px;height:190px;object-fit:contain;margin:2px auto 0;display:block;
+                  filter:drop-shadow(0 10px 26px rgba(120,190,255,.35));}
+  .champ .win-name{font-size:24px;font-weight:900;margin-top:2px;letter-spacing:-.5px;}
+  .champ .win-skill{font-size:12px;color:#c6d0f0;margin-top:6px;}
+  .champ .win-skill b{color:var(--gold);}
+  .champ .route{margin:12px 0 0;font-size:10.5px;color:#8b96bb;line-height:1.7;text-align:left;
+                background:rgba(24,31,50,.7);border:1px solid var(--line);border-radius:12px;padding:10px 12px;}
+
+  /* ---------- sheet ---------- */
+  .sheet-wrap{position:fixed;inset:0;z-index:60;display:none;background:rgba(3,4,9,.66);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);}
+  .sheet-wrap.on{display:block;}
+  .sheet{position:absolute;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;border-radius:20px 20px 0 0;
+         background:linear-gradient(180deg,#171f36,#0b0f1b);border:1px solid var(--line);border-bottom:none;
+         padding:12px 16px calc(16px + var(--safe-b));max-height:88dvh;overflow-y:auto;
+         animation:sheetUp .22s ease-out;}
+  @keyframes sheetUp{from{transform:translateY(18px);opacity:.4}to{transform:translateY(0);opacity:1}}
+  .sheet .grab{width:40px;height:4px;border-radius:2px;background:#3a4466;margin:0 auto 10px;}
+  .sheet-top{display:flex;gap:12px;align-items:center;}
+  .sheet-top img{width:92px;height:92px;object-fit:contain;filter:drop-shadow(0 6px 16px rgba(0,0,0,.6));}
+  .sheet-top h3{margin:0 0 4px;font-size:18px;}
+  .sheet-top .sk{font-size:11.5px;color:#b9c4e6;margin-top:5px;}
+  .sheet-top .sk b{color:var(--gold);}
+  .statline{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:11px;color:#9aa5c8;}
+  .statline b{width:30px;color:#cfd8f5;font-weight:800;}
+  .statline .bar{flex:1;height:7px;border-radius:4px;background:rgba(255,255,255,.09);overflow:hidden;}
+  .statline .bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#57e0ff,#a06bff);}
+  .statline em{width:26px;text-align:right;font-style:normal;color:#e7ecff;font-weight:800;}
+
+  /* ---------- loading / toast ---------- */
+  #boot{position:fixed;inset:0;z-index:90;background:radial-gradient(70% 50% at 50% 40%,#141c33,#05060b);
+        display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .35s;}
+  #boot.off{opacity:0;pointer-events:none;}
+  #boot .t{font-size:19px;font-weight:900;letter-spacing:.5px;}
+  #boot .bar{width:180px;height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden;}
+  #boot .bar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#57e0ff,#ff5fd2);transition:width .2s;}
+  #boot .sub{font-size:11px;color:#8b96bb;}
+  #toast{position:fixed;left:50%;bottom:calc(28px + var(--safe-b));transform:translate(-50%,10px);z-index:95;
+         background:rgba(28,36,58,.96);border:1px solid var(--line);color:#e7ecff;font-size:12.5px;font-weight:700;
+         padding:9px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:.22s;}
+  #toast.on{opacity:1;transform:translate(-50%,0);}
+  .nosel{user-select:none;-webkit-user-select:none;}
+</style>
+</head>
+<body>
+<div id="boot">
+  <div class="t">⚔️ 괴수 배틀 아레나</div>
+  <div class="bar"><i id="boot-bar"></i></div>
+  <div class="sub" id="boot-sub">32마리 괴수 소환 중…</div>
+</div>
+
+<div id="app">
+  <!-- ============ HOME ============ -->
+  <section class="screen on nosel" id="scr-home">
+    <div class="topbar" style="padding-left:0;padding-right:0">
+      <div style="flex:1"></div>
+      <h1 style="flex:0 0 auto">괴수 배틀 아레나</h1>
+      <div style="flex:1;text-align:right">
+        <button class="icon-btn" id="btn-mute" title="소리">🔊</button>
+      </div>
+    </div>
+    <div class="hero">
+      <h2>32강 <em>괴수</em> 배틀</h2>
+      <p>사진 속 32마리가 진짜로 돌진하고, 부딪히고, 필살기를 뿜습니다.</p>
+      <div class="parade" id="parade"></div>
+    </div>
+    <div class="menu">
+      <button class="btn primary" data-go="tournament">
+        <span class="big">🏟️</span>
+        <span>32강 토너먼트<small>랜덤 대진 · 한 경기씩 관전</small></span>
+      </button>
+      <button class="btn magenta" data-go="duel">
+        <span class="big">⚔️</span>
+        <span>1:1 직접 붙이기<small>원하는 2마리를 골라 즉시 대결</small></span>
+      </button>
+      <button class="btn ghost" data-go="dex">
+        <span class="big">📖</span>
+        <span>괴수 도감<small>32마리 사진 · 속성 · 스탯</small></span>
+      </button>
+    </div>
+    <div class="stat-strip">
+      <div><b>32</b><span>파이터</span></div>
+      <div><b>9</b><span>속성</span></div>
+      <div><b>1x~4x</b><span>배속</span></div>
+    </div>
+    <div class="foot">모든 사진은 실제 보내주신 괴수 원본입니다.<br>대진표는 시작할 때마다 랜덤으로 섞입니다.</div>
+  </section>
+
+  <!-- ============ BRACKET ============ -->
+  <section class="screen" id="scr-bracket">
+    <div class="topbar" style="padding-left:0;padding-right:0">
+      <button class="icon-btn" id="btn-br-home">←</button>
+      <h1>32강 대진표</h1>
+      <button class="icon-btn" id="btn-br-shuffle" title="대진표 다시 섞기">🎲</button>
+    </div>
+    <div class="bhead">
+      <span class="pill" id="pill-round">32강</span>
+      <span class="pill" id="pill-progress">0 / 31 경기</span>
+      <span class="pill" id="pill-speed">1x</span>
+    </div>
+    <div class="bracket-wrap"><div id="bracket"></div></div>
+    <div class="bhint">← 좌우로 넘기면 8강 · 4강 · 결승까지 보입니다</div>
+    <div class="bactions">
+      <button class="btn primary" id="btn-br-next">▶ 다음 경기 관전</button>
+      <div class="row">
+        <button class="btn ghost" id="btn-br-auto" style="min-height:46px;font-size:14px">⏩ 전체 자동 진행</button>
+        <button class="btn ghost" id="btn-br-shuffle2" style="min-height:46px;font-size:14px">🎲 다시 섞기</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ BATTLE ============ -->
+  <section class="screen" id="scr-battle">
+    <div class="topbar" style="padding-left:0;padding-right:0">
+      <button class="icon-btn" id="btn-bt-back">←</button>
+      <h1 id="bt-title">배틀</h1>
+      <button class="icon-btn" id="btn-bt-speed">1x</button>
+    </div>
+    <div class="battle-top">
+      <div class="bmeta" id="bmeta">32강 · 1경기</div>
+      <div class="speeds">
+        <button data-sp="1" class="on">1x</button>
+        <button data-sp="2">2x</button>
+        <button data-sp="4">4x</button>
+      </div>
+    </div>
+    <div class="hp-row">
+      <div class="hp-side left" id="hpa">
+        <div class="hp-name"><span class="chip" id="hpa-chip">번개</span><span id="hpa-name">—</span></div>
+        <div class="hpbar"><i id="hpa-fill"></i></div>
+        <div class="gauge"><i id="hpa-gauge"></i></div>
+      </div>
+      <div class="vs">VS</div>
+      <div class="hp-side right" id="hpb">
+        <div class="hp-name"><span id="hpb-name">—</span><span class="chip" id="hpb-chip">화염</span></div>
+        <div class="hpbar"><i id="hpb-fill"></i></div>
+        <div class="gauge"><i id="hpb-gauge"></i></div>
+      </div>
+    </div>
+    <div class="arena" id="arena">
+      <canvas id="cv"></canvas>
+      <div class="cutin" id="cutin">
+        <div class="bg"></div><div class="glow"></div><div class="bar"></div>
+        <img id="cut-img" alt="">
+        <div class="txt">
+          <span class="lbl">필살기</span>
+          <b class="skill" id="cut-skill"></b>
+          <span class="who" id="cut-who"></span>
+        </div>
+      </div>
+      <div class="ko" id="ko"><b>K.O.</b></div>
+      <div class="res" id="res">
+        <span class="tag">WINNER</span>
+        <img id="res-img" alt="">
+        <b id="res-name"></b>
+        <p id="res-sub"></p>
+      </div>
+    </div>
+    <div class="battle-btns">
+      <button class="btn primary" id="btn-next" disabled>다음 경기 ▶</button>
+      <button class="btn ghost" id="btn-auto2" style="min-height:44px;font-size:13.5px">⏩ 전체 자동 진행</button>
+    </div>
+  </section>
+
+  <!-- ============ DEX ============ -->
+  <section class="screen" id="scr-dex">
+    <div class="topbar" style="padding-left:0;padding-right:0">
+      <button class="icon-btn" id="btn-dex-back">←</button>
+      <h1 id="dex-title">괴수 도감</h1>
+      <button class="icon-btn ghost">·</button>
+    </div>
+    <div class="dex-head">
+      <h3 id="dex-sub">32마리 전체</h3>
+      <span id="dex-count"></span>
+    </div>
+    <div class="dex-grid" id="dex-grid"></div>
+    <div style="margin-top:12px" id="dex-actions"></div>
+  </section>
+
+  <!-- ============ CHAMPION ============ -->
+  <section class="screen" id="scr-champ">
+    <div class="topbar" style="padding-left:0;padding-right:0">
+      <button class="icon-btn" id="btn-ch-home">←</button>
+      <h1>우승자</h1>
+      <button class="icon-btn ghost">·</button>
+    </div>
+    <div class="champ">
+      <div class="cup">🏆</div>
+      <h2>32강 우승</h2>
+      <img class="win-img" id="ch-img" alt="">
+      <div class="win-name" id="ch-name"></div>
+      <div class="win-skill" id="ch-skill"></div>
+      <div class="route" id="ch-route"></div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px">
+        <button class="btn primary" id="btn-ch-again">🎲 새 대진표로 다시 32강</button>
+        <button class="btn ghost" id="btn-ch-dex">📖 우승자 도감에서 보기</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="sheet-wrap" id="sheet-wrap">
+  <div class="sheet" id="sheet">
+    <div class="grab"></div>
+    <div class="sheet-top">
+      <img id="sh-img" alt="">
+      <div style="min-width:0">
+        <h3 id="sh-name">—</h3>
+        <span class="chip" id="sh-chip">—</span>
+        <div class="sk">필살기 <b id="sh-skill">—</b></div>
+      </div>
+    </div>
+    <div id="sh-stats" style="margin-top:6px"></div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="btn primary" id="sh-close" style="min-height:44px;font-size:14px">닫기</button>
+      <button class="btn ghost" id="sh-duel" style="min-height:44px;font-size:14px">⚔️ 1:1 붙이기</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+'use strict';
+/* =========================================================
+   ⚔️ 32강 괴수 배틀 아레나
+   ========================================================= */
+const ELEMENTS = {
+  '번개': {c:'#ffe14d', c2:'#fff8c0', p:'bolt',  kind:'ranged'},
+  '화염': {c:'#ff7a2f', c2:'#ffd08a', p:'ember', kind:'melee'},
+  '얼음': {c:'#6fd8ff', c2:'#dff7ff', p:'shard', kind:'ranged'},
+  '독':   {c:'#86ff5a', c2:'#dbffc4', p:'bubble',kind:'melee'},
+  '어둠': {c:'#a855f7', c2:'#e2c7ff', p:'wisp',  kind:'melee'},
+  '우주': {c:'#ff5fd2', c2:'#ffc6f0', p:'star',  kind:'ranged'},
+  '기계': {c:'#35e0d0', c2:'#b6fff8', p:'hex',   kind:'ranged'},
+  '신성': {c:'#ffe9b0', c2:'#fffdf0', p:'halo',  kind:'ranged'},
+  '대지': {c:'#d9a066', c2:'#f4dcc0', p:'rock',  kind:'melee'}
+};
+
+const FIGHTERS = [
+  {id:'f01', name:'뇌전룡 제르가',   el:'번개', skill:'천둥심판',       hp:100, atk:98,  spd:105, crit:18},
+  {id:'f02', name:'화염룡 이그니르', el:'화염', skill:'용암폭풍',       hp:105, atk:110, spd:82,  crit:15},
+  {id:'f03', name:'빙결룡 프로스트', el:'얼음', skill:'절대영도',       hp:102, atk:96,  spd:95,  crit:20},
+  {id:'f04', name:'독사왕 바이퍼',   el:'독',   skill:'맹독 송곳니',    hp:92,  atk:104, spd:110, crit:25},
+  {id:'f05', name:'마왕 아바돈',     el:'어둠', skill:'심연의 손아귀',  hp:100, atk:108, spd:90,  crit:22},
+  {id:'f06', name:'사신 크로노',     el:'어둠', skill:'영혼 수확',      hp:104, atk:104, spd:86,  crit:26},
+  {id:'f07', name:'흑철수 발가드',   el:'기계', skill:'흑철 돌격',      hp:110, atk:96,  spd:78,  crit:18},
+  {id:'f08', name:'암석룡 고르곤',   el:'대지', skill:'대지 분쇄',      hp:112, atk:100, spd:70,  crit:14},
+  {id:'f09', name:'불사조 파이렌',   el:'화염', skill:'재의 날개',      hp:96,  atk:108, spd:100, crit:22},
+  {id:'f10', name:'뿔마수 바포메트', el:'화염', skill:'용암뿔 강타',    hp:108, atk:106, spd:76,  crit:16},
+  {id:'f11', name:'해룡 레비아탄',   el:'독',   skill:'심해 맹독',      hp:106, atk:98,  spd:88,  crit:20},
+  {id:'f12', name:'악마군주 벨제뷔트', el:'어둠', skill:'지옥문 개방',  hp:102, atk:110, spd:84,  crit:24},
+  {id:'f13', name:'빙흑룡 아르젠',   el:'얼음', skill:'빙하 강림',      hp:104, atk:104, spd:88,  crit:18},
+  {id:'f14', name:'사령술사 모르가', el:'어둠', skill:'망자의 군단',    hp:92,  atk:112, spd:94,  crit:30},
+  {id:'f15', name:'불갈기 켄타로스', el:'화염', skill:'화염 질주',      hp:100, atk:102, spd:108, crit:20},
+  {id:'f16', name:'네온룡 사이버스', el:'기계', skill:'네온 광선',      hp:100, atk:100, spd:98,  crit:22},
+  {id:'f17', name:'성운룡 코스모',   el:'우주', skill:'은하 붕괴',      hp:98,  atk:110, spd:96,  crit:26},
+  {id:'f18', name:'황금그리핀 솔라', el:'신성', skill:'성광의 심판',    hp:104, atk:106, spd:90,  crit:18},
+  {id:'f19', name:'청염랑 서리',     el:'얼음', skill:'서리 울음',      hp:96,  atk:100, spd:112, crit:26},
+  {id:'f20', name:'화산룡 마그마',   el:'화염', skill:'용암 폭우',      hp:106, atk:108, spd:78,  crit:16},
+  {id:'f21', name:'스핑크스 세크메트', el:'우주', skill:'시간의 수수께끼', hp:100, atk:104, spd:92, crit:28},
+  {id:'f22', name:'홍갑무사 아카네', el:'기계', skill:'적광 참격',      hp:100, atk:108, spd:102, crit:24},
+  {id:'f23', name:'빙호 백설',       el:'얼음', skill:'빙결 포효',      hp:100, atk:102, spd:100, crit:24},
+  {id:'f24', name:'메카 에드거',     el:'독',   skill:'그림자 습격',    hp:94,  atk:104, spd:112, crit:30},
+  {id:'f25', name:'메카 래리&로리',  el:'번개', skill:'쌍둥이 뇌격',    hp:98,  atk:102, spd:104, crit:24},
+  {id:'f26', name:'메카 맥스',       el:'번개', skill:'초음속 돌파',    hp:96,  atk:98,  spd:118, crit:22},
+  {id:'f27', name:'메카 멜로디',     el:'우주', skill:'소닉 드론',      hp:96,  atk:102, spd:108, crit:26},
+  {id:'f28', name:'메카 앰버',       el:'화염', skill:'플라스마 화염',  hp:102, atk:108, spd:92,  crit:18},
+  {id:'f29', name:'메카 타라',       el:'어둠', skill:'중력 카드',      hp:94,  atk:110, spd:96,  crit:26},
+  {id:'f30', name:'메카 버스터',     el:'기계', skill:'철벽 레이저',    hp:112, atk:98,  spd:74,  crit:14},
+  {id:'f31', name:'메카 체스터',     el:'우주', skill:'카오스 다이스',  hp:96,  atk:106, spd:104, crit:30},
+  {id:'f32', name:'메카 레온',       el:'독',   skill:'은신 처형',      hp:92,  atk:108, spd:110, crit:32}
+];
+const BY_ID = {};
+FIGHTERS.forEach(f => { f.img = 'images/' + f.id + '.webp'; BY_ID[f.id] = f; });
+
+const ROUND_NAMES = ['32강','16강','8강','4강','결승'];
+const $ = s => document.querySelector(s);
+const el = (t, c, h) => { const n = document.createElement(t); if (c) n.className = c; if (h != null) n.innerHTML = h; return n; };
+const rnd = (a, b) => a + Math.random() * (b - a);
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+const easeInOut = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+function shuffle(arr){
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+  }
+  return a;
+}
+
+/* ---------------- sound ---------------- */
+const Sfx = {
+  ctx:null, muted:false,
+  init(){
+    if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
+    try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){ this.ctx = null; }
+  },
+  tone(freq, dur, type, vol, slide){
+    if (this.muted || !this.ctx) return;
+    try{
+      const t0 = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+      o.type = type || 'square'; o.frequency.setValueAtTime(freq, t0);
+      if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, slide), t0 + dur);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(vol || .07, t0 + .01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g); g.connect(this.ctx.destination); o.start(t0); o.stop(t0 + dur + .02);
+    }catch(e){}
+  },
+  hit(){ this.tone(rnd(120,180), .09, 'square', .05, 60); },
+  crit(){ this.tone(520, .12, 'sawtooth', .06, 180); this.tone(880, .08, 'square', .04, 300); },
+  whoosh(){ this.tone(240, .16, 'sine', .05, 90); },
+  special(){ this.tone(180, .5, 'sawtooth', .07, 900); this.tone(90, .55, 'sine', .08, 40); },
+  ko(){ this.tone(300, .5, 'sawtooth', .08, 60); },
+  click(){ this.tone(660, .05, 'square', .035, 500); }
+};
+
+/* ---------------- images ---------------- */
+const IMGS = {};
+function preload(cb){
+  let n = 0, done = 0;
+  FIGHTERS.forEach(f => {
+    const im = new Image();
+    im.onload = im.onerror = () => {
+      done++; n++;
+      const pct = Math.round(done / FIGHTERS.length * 100);
+      $('#boot-bar').style.width = pct + '%';
+      if (done === FIGHTERS.length){
+        $('#boot-sub').textContent = '준비 완료!';
+        setTimeout(() => { $('#boot').classList.add('off'); if (cb) cb(); }, 180);
+      }
+    };
+    im.src = f.img;
+    IMGS[f.id] = im;
+  });
+}
+
+/* ---------------- screens ---------------- */
+function show(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+  window.scrollTo(0, 0);
+}
+let toastT = null;
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 1600);
+}
+
+/* ---------------- tournament ---------------- */
+const STATE = { t:null, battle:null, screen:'home', dexMode:'browse', picks:[], speed:1, auto:false };
+
+function newTournament(keepAuto){
+  const seeds = shuffle(FIGHTERS.map(f => f.id));
+  const rounds = [];
+  for (let r = 0; r < 5; r++){
+    const cnt = 16 >> r;
+    const m = [];
+    for (let i = 0; i < cnt; i++) m.push({a:null, b:null, winner:null});
+    rounds.push(m);
+  }
+  seeds.forEach((id, i) => { rounds[0][Math.floor(i / 2)][i % 2 === 0 ? 'a' : 'b'] = id; });
+  STATE.t = { seeds, rounds, r:0, m:0, played:0, log:[] };
+  return STATE.t;
+}
+
+function roundDone(t, r){ return t.rounds[r].every(m => m.winner); }
+function currentRound(t){
+  for (let r = 0; r < 5; r++) if (!roundDone(t, r)) return r;
+  return 4;
+}
+function firstPending(t){
+  const r = currentRound(t);
+  for (let i = 0; i < t.rounds[r].length; i++){
+    const m = t.rounds[r][i];
+    if (!m.winner && m.a && m.b) return {r, i, m};
+  }
+  return null;
+}
+function totalPlayed(t){ let n = 0; t.rounds.forEach(rd => rd.forEach(m => { if (m.winner) n++; })); return n; }
+
+function recordResult(t, r, i, winId, loseId){
+  const m = t.rounds[r][i];
+  m.winner = winId;
+  const nm = Math.floor(i / 2);
+  if (t.rounds[r + 1]) {
+    t.rounds[r + 1][nm][i % 2 === 0 ? 'a' : 'b'] = winId;
+  }
+  t.log.push({round: r, id: winId, beat: loseId});
+}
+
+function renderBracket(){
+  const t = STATE.t;
+  if (!t) return;
+  const box = $('#bracket');
+  box.innerHTML = '';
+  const cur = currentRound(t);
+  const lockPlayed = totalPlayed(t);
+
+  for (let r = 0; r < 5; r++){
+    const col = el('div', 'rnd');
+    col.appendChild(el('h4', null, ROUND_NAMES[r] + ' <span style="color:#5d688c">' + t.rounds[r].length + '경기</span>'));
+    t.rounds[r].forEach((m, i) => {
+      const card = el('div', 'mt');
+      const isPending = !m.winner && m.a && m.b;
+      const isCur = isPending && r === cur && i === (firstPending(t) || {}).i;
+      if (m.winner) card.classList.add('done');
+      else if (isPending) card.classList.add('pending');
+      if (isCur) card.classList.add('cur');
+
+      ['a','b'].forEach(side => {
+        const id = m[side];
+        const row = el('div', 'p' + (id ? '' : ' empty'));
+        if (id){
+          const f = BY_ID[id];
+          if (m.winner === id) row.classList.add('win');
+          else if (m.winner) row.classList.add('lose');
+          const im = el('img'); im.src = f.img; im.alt = '';
+          row.appendChild(im);
+          row.appendChild(el('span', null, f.name));
+        } else {
+          row.appendChild(el('span', null, '—'));
+        }
+        card.appendChild(row);
+      });
+      if (isPending && r === cur){
+        card.addEventListener('click', () => { Sfx.click(); startTournamentMatch(r, i); });
+      }
+      col.appendChild(card);
+    });
+    box.appendChild(col);
+  }
+  // champion column
+  const finalM = t.rounds[4][0];
+  const champ = el('div', 'champ-card');
+  champ.appendChild(el('div', 'cup', '🏆'));
+  if (finalM.winner){
+    const f = BY_ID[finalM.winner];
+    const im = el('img'); im.src = f.img; im.alt = '';
+    champ.appendChild(im);
+    champ.appendChild(el('b', null, f.name));
+  } else {
+    champ.appendChild(el('b', null, '우승자<br>미정'));
+  }
+  box.appendChild(champ);
+
+  $('#pill-round').textContent = ROUND_NAMES[cur] + ' 진행 중';
+  $('#pill-progress').textContent = totalPlayed(t) + ' / 31 경기';
+  $('#pill-speed').textContent = '배속 ' + STATE.speed + 'x';
+  const fp = firstPending(t);
+  const nb = $('#btn-br-next');
+  if (fp){ nb.disabled = false; nb.textContent = '▶ ' + ROUND_NAMES[fp.r] + ' ' + (fp.i + 1) + '경기 관전'; }
+  else { nb.disabled = true; nb.textContent = '🏆 우승자 발표'; }
+  $('#btn-br-shuffle2').textContent = lockPlayed > 0 ? '🎲 다시 섞기' : '🎲 다시 섞기';
+  if (typeof box.scrollTo === 'function') box.scrollLeft = Math.max(0, cur * 122 - 8);
+}
+
+function startTournamentMatch(r, i){
+  const t = STATE.t;
+  const m = t.rounds[r][i];
+  if (!m || m.winner || !m.a || !m.b) return;
+  beginBattle(m.a, m.b, {kind:'tournament', r, i});
+}
+
+/* ---------------- battle engine ---------------- */
+const cv = $('#cv');
+const ctx = cv.getContext('2d');
+let W = 390, H = 300, DPR = 1;
+const GROUND = () => H * 0.74;
+
+function resizeCanvas(){
+  const rect = $('#arena').getBoundingClientRect();
+  if (!rect.width) return;
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = rect.width; H = rect.height;
+  cv.width = Math.round(W * DPR);
+  cv.height = Math.round(H * DPR);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  if (STATE.battle){
+    const b = STATE.battle;
+    b.a.baseX = W * 0.29; b.b.baseX = W * 0.71;
+  }
+}
+
+const B = {
+  over:false, winner:null, loser:null, endT:0, time:0, limit:70,
+  special:null, shake:0, slowmo:0, particles:[], pops:[], projectiles:[], rings:[], flash:0, ambient:[]
+};
+
+function mkFighter(def, side){
+  const maxHp = Math.round(200 + (def.hp - 90) * 2.6);
+  const f = {
+    def, side, el: ELEMENTS[def.el], img: IMGS[def.id],
+    maxHp, hp: maxHp, gauge: 0,
+    x: 0, baseX: 0, state: 'enter', st: 0, atkCd: 600 + Math.random() * 500,
+    vx: 0, hitFlash: 0, tilt: 0, bob: Math.random() * 6.28, hitDone: false, castDone: false,
+    dead: false, sc: 1, alpha: 1, yOff: 0, wins: 0
+  };
+  f.baseX = side === 0 ? W * 0.29 : W * 0.71;
+  f.x = side === 0 ? -W * 0.25 : W * 1.25;
+  return f;
+}
+
+function atkInterval(f){
+  return Math.max(250, 760 - f.def.spd * 4.2) + Math.random() * 170;
+}
+function dmgOf(f, mult){
+  return (13 + f.def.atk * 0.14) * mult * rnd(0.86, 1.14);
+}
+
+function beginBattle(idA, idB, ctxInfo){
+  const A = BY_ID[idA], Bd = BY_ID[idB];
+  STATE.battle = {
+    a: mkFighter(A, 0), b: mkFighter(Bd, 1),
+    info: ctxInfo, over: false, startedAt: performance.now()
+  };
+  B.over = false; B.winner = null; B.loser = null; B.endT = 0; B.time = 0;
+  B.special = null; B.shake = 0; B.particles = []; B.pops = []; B.projectiles = [];
+  B.rings = []; B.flash = 0; B.slowmo = 0;
+  B.ambient = [];
+  for (let i = 0; i < 22; i++) B.ambient.push({x: Math.random()*390, y: Math.random()*300, s: rnd(.5,1.6), v: rnd(4,14), a: rnd(.08,.3)});
+
+  STATE.battle.a.baseX = W * 0.29; STATE.battle.b.baseX = W * 0.71;
+  STATE.screen = 'battle';
+  show('scr-battle');
+  resizeCanvas();
+
+  // HUD
+  $('#hpa-name').textContent = A.name;
+  $('#hpb-name').textContent = Bd.name;
+  setChip($('#hpa-chip'), A.el); setChip($('#hpb-chip'), Bd.el);
+  $('#hpa-fill').style.width = '100%'; $('#hpb-fill').style.width = '100%';
+  $('#hpa-gauge').style.width = '0%'; $('#hpb-gauge').style.width = '0%';
+  $('#hpa').classList.remove('low'); $('#hpb').classList.remove('low');
+  $('#res').classList.remove('on');
+  $('#ko').classList.remove('on');
+  $('#cutin').classList.remove('on');
+  $('#btn-next').disabled = true;
+  $('#btn-auto2').textContent = STATE.auto ? '⏸ 자동 진행 중지' : '⏩ 전체 자동 진행';
+  $('#btn-auto2').disabled = false;
+  $('#btn-auto2').style.display = (ctxInfo && ctxInfo.kind === 'exhibition') ? 'none' : 'flex';
+
+  const info = ctxInfo || {};
+  if (info.kind === 'tournament'){
+    $('#bt-title').textContent = '괴수 배틀';
+    $('#bmeta').textContent = ROUND_NAMES[info.r] + ' · ' + (info.i + 1) + '경기';
+  } else {
+    $('#bt-title').textContent = '1:1 대결';
+    $('#bmeta').textContent = '직접 붙이기';
+  }
+  updateSpeedUI();
+  Sfx.init();
+  B.lastT = performance.now();
+  if (!STATE.rafOn){ STATE.rafOn = true; requestAnimationFrame(loop); }
+}
+
+function setChip(node, element){
+  const e = ELEMENTS[element];
+  node.textContent = element;
+  node.style.setProperty('--c', e.c);
+}
+
+/* ---- combat helpers ---- */
+function spawnHitParticles(x, y, element, power){
+  const e = ELEMENTS[element];
+  const n = Math.round(10 + power * 6);
+  for (let i = 0; i < n; i++){
+    const ang = rnd(0, Math.PI * 2), sp = rnd(40, 240) * (0.6 + power * .5);
+    B.particles.push({type:e.p, x, y, vx:Math.cos(ang)*sp, vy:Math.sin(ang)*sp - 40,
+      life:0, max:rnd(320, 700), c:Math.random() < .5 ? e.c : e.c2, s:rnd(1.5, 4.2), rot:rnd(0, 6.28), vr:rnd(-8, 8)});
+  }
+  B.rings.push({x, y, r:6, max:52 + power*30, life:0, dur:340, c:e.c});
+}
+function popup(x, y, txt, color, big){
+  B.pops.push({x, y, txt, c:color || '#fff', life:0, max:780, big:!!big, vy:-46});
+}
+
+function dealDamage(src, dst, mult, isSpecial){
+  if (dst.dead || B.over) return;
+  const critChance = 0.03 + dst.def.crit / 100 * 0.35;
+  const crit = Math.random() < critChance;
+  const dodgeChance = Math.max(0, (dst.def.spd - 100)) * 0.0035;
+  if (!isSpecial && Math.random() < dodgeChance){
+    popup(dst.x, GROUND() - H * 0.34, '회피!', '#9fe8ff');
+    spawnHitParticles(dst.x, GROUND() - H * 0.34, dst.def.el, .2);
+    return;
+  }
+  let dmg = dmgOf(src, mult) * (crit ? 1.75 : 1);
+  dmg = Math.max(1, Math.round(dmg));
+  dst.hp = Math.max(0, dst.hp - dmg);
+  dst.hitFlash = 160;
+  dst.tilt = (dst.side === 0 ? -1 : 1) * rnd(6, 13);
+  dst.vx += (dst.side === 0 ? -1 : 1) * (isSpecial ? 760 : 300 + dmg * 4);
+  dst.state = 'hurt'; dst.st = 0;
+  const ix = (src.x + dst.x) / 2, iy = GROUND() - H * 0.36;
+  spawnHitParticles(ix, iy, src.def.el, isSpecial ? 2.2 : (crit ? 1.2 : .55));
+  popup(dst.x + rnd(-8, 8), GROUND() - H * 0.42, (crit ? '치명타 ' : '') + dmg,
+        crit ? '#ffe14d' : '#fff', crit || isSpecial);
+  B.shake = Math.min(16, B.shake + (isSpecial ? 13 : crit ? 7 : 3.5));
+  if (isSpecial) B.flash = .5;
+  B.slowmo = isSpecial ? 220 : (crit ? 70 : 0);
+
+  src.gauge = Math.min(100, src.gauge + (isSpecial ? 0 : 9));
+  dst.gauge = Math.min(100, dst.gauge + (isSpecial ? 0 : 12));
+
+  if (crit) Sfx.crit(); else Sfx.hit();
+
+  if (dst.hp <= 0) ko(dst, src);
+  updateHUD();
+}
+
+function ko(loser, winner){
+  B.over = true; B.endT = 0;
+  if (B.special){ B.special = null; }
+  $('#cutin').classList.remove('on');
+  B.winner = winner; B.loser = loser;
+  loser.dead = true; loser.state = 'dead'; loser.st = 0;
+  winner.state = 'win'; winner.st = 0;
+  B.shake = 18; B.slowmo = 900; B.flash = .7;
+  const bb = STATE.battle;
+  if (bb && bb.info && bb.info.kind === 'tournament' && !bb.recorded && STATE.t){
+    recordResult(STATE.t, bb.info.r, bb.info.i, winner.def.id, loser.def.id);
+    bb.recorded = true;
+  }
+  $('#ko').classList.add('on');
+  Sfx.ko();
+  spawnHitParticles(loser.x, GROUND() - H * 0.34, winner.def.el, 2.6);
+}
+
+function triggerSpecial(f, foe){
+  if (B.over || B.special) return;
+  f.gauge = 0;
+  f.state = 'special'; f.st = 0;
+  B.special = {f, foe, phase:'cutin', t:0, hit:false};
+  B.slowmo = 120;
+  const e = f.el;
+  const cu = $('#cutin');
+  $('#cut-img').src = f.def.img;
+  $('#cut-skill').textContent = f.def.skill;
+  $('#cut-who').textContent = f.def.name + ' · ' + f.def.el;
+  cu.style.setProperty('--c', e.c);
+  cu.classList.add('on');
+  Sfx.special();
+  updateHUD();
+}
+
+function endSpecial(){
+  const s = B.special; if (!s) return;
+  B.special = null;
+  $('#cutin').classList.remove('on');
+  s.f.state = 'idle'; s.f.st = 0; s.f.atkCd = 320;
+}
+
+/* ---- AI step ---- */
+function beginAttack(f, foe){
+  const kind = f.el.kind;
+  f.st = 0; f.hitDone = false; f.castDone = false;
+  f.atkCd = atkInterval(f) + 280;
+  if (kind === 'melee'){
+    f.state = 'dash';
+    f.x0 = f.x;
+    f.hop = Math.random() < .45;           // some attacks leap
+    f.dashDur = f.hop ? 300 : 230;
+    f.targetX = clamp(foe.x + (f.side === 0 ? -1 : 1) * (f.hop ? 56 : 70), W * 0.07, W * 0.93);
+    Sfx.whoosh();
+  } else {
+    f.state = 'cast';
+  }
+}
+
+function stepFighter(f, foe, dt){
+  f.st += dt;
+  const g = GROUND();
+
+  if (f.hitFlash > 0) f.hitFlash = Math.max(0, f.hitFlash - dt);
+  f.tilt += (0 - f.tilt) * Math.min(1, dt / 220);
+
+  switch (f.state){
+    case 'enter': {
+      const p = clamp(f.st / 620, 0, 1);
+      f.x = lerp(f.side === 0 ? -W * .25 : W * 1.25, f.baseX, easeOut(p));
+      if (p >= 1){ f.state = 'idle'; f.st = 0; f.atkCd = Math.max(f.atkCd, 420); }
+      break;
+    }
+    case 'idle': {
+      f.x += (f.baseX - f.x) * Math.min(1, dt / 300);
+      f.bob += dt * .004;
+      f.yOff = Math.sin(f.bob * 1.7) * 2.2;
+      if (B.over || B.special) break;
+      f.gauge = Math.min(100, f.gauge + dt * 0.0032);
+      f.atkCd -= dt;
+      if (f.gauge >= 100){ triggerSpecial(f, foe); break; }
+      if (f.atkCd <= 0) beginAttack(f, foe);
+      break;
+    }
+    case 'dash': {
+      const p = clamp(f.st / (f.dashDur || 230), 0, 1);
+      f.x = lerp(f.x0, f.targetX, easeOut(clamp(p / .55, 0, 1)));
+      f.yOff = f.hop ? -Math.sin(clamp(p, 0, 1) * Math.PI) * 26 : -Math.sin(clamp(p, 0, 1) * Math.PI) * 6;
+      f.tilt = (f.side === 0 ? -1 : 1) * 8 * Math.sin(p * Math.PI);
+      if (p >= .55 && !f.hitDone){ f.hitDone = true; dealDamage(f, foe, 1); }
+      if (p >= 1){ f.state = 'recover'; f.st = 0; f.yOff = 0; }
+      break;
+    }
+    case 'recover': {
+      const p = clamp(f.st / 220, 0, 1);
+      f.x = lerp(f.targetX != null ? f.targetX : f.x, f.baseX, easeInOut(p));
+      if (p >= 1){ f.state = 'idle'; f.st = 0; }
+      break;
+    }
+    case 'cast': {
+      if (!f.castDone && f.st >= 210){
+        f.castDone = true;
+        const tx = foe.x, ty = GROUND() - H * 0.38;
+        B.projectiles.push({x: f.x + (f.side === 0 ? 24 : -24), y: GROUND() - H * 0.4, tx, ty,
+          life: 0, dur: 300, from: f, to: foe, c: f.el.c, c2: f.el.c2, p: f.el.p, dmg: 1, hit: false});
+        Sfx.whoosh();
+      }
+      if (f.st >= 520){ f.state = 'idle'; f.st = 0; }
+      break;
+    }
+    case 'hurt': {
+      f.x += f.vx * dt / 1000;
+      f.vx *= Math.pow(.9, dt / 16);
+      f.x = clamp(f.x, W * .07, W * .93);
+      if (f.st > 240){ f.state = 'idle'; f.st = 0; f.vx = 0; f.atkCd = Math.max(f.atkCd, 130); }
+      break;
+    }
+    case 'special': {
+      // handled by B.special timeline
+      break;
+    }
+    case 'win': {
+      f.bob += dt * .008;
+      f.yOff = -Math.abs(Math.sin(f.bob * 2)) * 10;
+      break;
+    }
+    case 'dead': {
+      f.alpha = Math.max(.28, 1 - f.st / 2600);
+      f.yOff = Math.min(26, f.st / 60);
+      f.tilt = Math.min(84, f.st / 18);
+      break;
+    }
+  }
+  if (f.state !== 'win') f.yOff += (0 - f.yOff) * Math.min(1, dt / 120);
+  if (f.dead) f.yOff = Math.min(26, f.st / 60);
+}
+
+/* ---- main loop ---- */
+function loop(now){
+  const dtReal = Math.min(48, now - (B.lastT || now));
+  B.lastT = now;
+  const b = STATE.battle;
+  if (!b){ if (STATE.rafOn) requestAnimationFrame(loop); return; }
+
+  let scale = STATE.speed;
+  if (B.slowmo > 0){ B.slowmo = Math.max(0, B.slowmo - dtReal); scale *= 0.34; }
+
+  // special timeline runs in real time for readability
+  if (B.special){
+    const s = B.special;
+    s.t += dtReal;
+    if (s.phase === 'cutin'){
+      if (s.t > 620 / (0.55 + 0.45 * STATE.speed)){
+        s.phase = 'hit'; s.t = 0;
+        s.f.state = 'dash'; s.f.st = 0; s.f.hitDone = false;
+        s.f.x0 = s.f.x; s.f.targetX = clamp(s.foe.x + (s.f.side === 0 ? -1 : 1) * 62, W*.07, W*.93);
+      }
+    } else if (s.phase === 'hit'){
+      const hitDur = 520 / (0.55 + 0.45 * STATE.speed);
+      const sp = clamp(s.t / hitDur, 0, 1);
+      s.f.x = sp < .45
+        ? lerp(s.f.x0, s.f.targetX, easeOut(sp / .45))
+        : lerp(s.f.targetX, s.f.baseX, easeInOut((sp - .45) / .55));
+      if (!s.hit && s.t > 160){
+        s.hit = true;
+        B.flash = .55; B.shake = 18;
+        spawnHitParticles(s.foe.x, GROUND() - H * 0.38, s.f.def.el, 3);
+        dealDamage(s.f, s.foe, 1.95, true);
+      }
+      if (s.t > 540 / (0.55 + 0.45 * STATE.speed)){ endSpecial(); }
+    }
+    updateHUD();
+  } else {
+    const dt = dtReal * scale;
+    B.time += dt / 1000;
+    stepFighter(b.a, b.b, dt);
+    stepFighter(b.b, b.a, dt);
+    // projectiles
+    for (let i = B.projectiles.length - 1; i >= 0; i--){
+      const p = B.projectiles[i]; p.life += dt;
+      const t = clamp(p.life / p.dur, 0, 1);
+      if (p.sx == null){ p.sx = p.x; p.sy = p.y; }
+      p.x = lerp(p.sx, p.tx, t);
+      p.y = lerp(p.sy, p.ty, t);
+      if (t >= 1 && !p.hit){
+        p.hit = true;
+        dealDamage(p.from, p.to, 1);
+        B.projectiles.splice(i, 1);
+      }
+    }
+    // time limit
+    if (!B.over && B.time > B.limit){
+      const a = b.a, bb = b.b;
+      const winner = (a.hp / a.maxHp) >= (bb.hp / bb.maxHp) ? a : bb;
+      const loser = winner === a ? bb : a;
+      ko(loser, winner);
+    }
+    // end sequence
+    if (B.over){
+      B.endT += dtReal;
+      if (B.endT > 1150 && !b.resultShown) showResult();
+    }
+  }
+
+  // particles
+  for (let i = B.particles.length - 1; i >= 0; i--){
+    const p = B.particles[i];
+    p.life += dtReal * (0.8 + scale * .2);
+    if (p.life > p.max){ B.particles.splice(i, 1); continue; }
+    p.x += p.vx * dtReal / 1000; p.y += p.vy * dtReal / 1000;
+    p.vy += 240 * dtReal / 1000; p.vx *= .985; p.rot += p.vr * dtReal / 1000;
+  }
+  if (B.particles.length > 260) B.particles.splice(0, B.particles.length - 260);
+  for (let i = B.pops.length - 1; i >= 0; i--){
+    const p = B.pops[i]; p.life += dtReal; p.y += p.vy * dtReal / 1000; p.vy *= .96;
+    if (p.life > p.max) B.pops.splice(i, 1);
+  }
+  for (let i = B.rings.length - 1; i >= 0; i--){
+    const r = B.rings[i]; r.life += dtReal; if (r.life > r.dur) B.rings.splice(i, 1);
+  }
+  B.shake *= Math.pow(.88, dtReal / 16);
+  if (B.shake < .3) B.shake = 0;
+  B.flash = Math.max(0, B.flash - dtReal / 260);
+
+  draw(dtReal, scale);
+  updateHUDThrottled();
+
+  if (STATE.rafOn) requestAnimationFrame(loop);
+}
+
+/* ---- drawing ---- */
+function draw(dt, scale){
+  const b = STATE.battle;
+  ctx.clearRect(0, 0, W, H);
+
+  // background
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#0b1020'); g.addColorStop(.55, '#101830'); g.addColorStop(1, '#070a13');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+  // top spotlight
+  const sp = ctx.createRadialGradient(W/2, -H*.15, 10, W/2, -H*.15, H*.95);
+  sp.addColorStop(0, 'rgba(120,170,255,.24)'); sp.addColorStop(1, 'rgba(120,170,255,0)');
+  ctx.fillStyle = sp; ctx.fillRect(0, 0, W, H);
+
+  // floor
+  ctx.save();
+  ctx.translate(0, GROUND());
+  const fg = ctx.createRadialGradient(W/2, 0, 8, W/2, 0, W*.62);
+  fg.addColorStop(0, 'rgba(90,140,230,.22)'); fg.addColorStop(.55, 'rgba(60,90,170,.08)'); fg.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = fg; ctx.beginPath(); ctx.ellipse(W/2, 0, W*.58, H*.16, 0, 0, 6.2832); ctx.fill();
+  // perspective lines
+  ctx.strokeStyle = 'rgba(120,170,255,.10)'; ctx.lineWidth = 1;
+  for (let i = 1; i <= 5; i++){
+    const y = i * (H * .055);
+    ctx.beginPath(); ctx.moveTo(W*.06, y * .9); ctx.lineTo(W*.94, y * .9); ctx.stroke();
+  }
+  for (let i = -4; i <= 4; i++){
+    ctx.beginPath(); ctx.moveTo(W/2 + i * (W*.06), 4); ctx.lineTo(W/2 + i * (W*.30), H*.30); ctx.stroke();
+  }
+  ctx.restore();
+
+  // ambient dust
+  B.ambient.forEach(p => {
+    p.y -= p.v * dt / 1000;
+    if (p.y < -6){ p.y = H + 6; p.x = Math.random() * W; }
+    ctx.globalAlpha = p.a; ctx.fillStyle = '#9fc4ff';
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, 6.2832); ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+
+  // shake
+  const sh = B.shake;
+  ctx.save();
+  if (sh > 0) ctx.translate(rnd(-sh, sh) * .5, rnd(-sh, sh) * .5);
+
+  // auras
+  [b.a, b.b].forEach(f => {
+    if (f.dead && f.st > 900) return;
+    const gx = f.x, gy = GROUND() - H * .30;
+    const rr = H * .30;
+    const ag = ctx.createRadialGradient(gx, gy, 4, gx, gy, rr);
+    ag.addColorStop(0, hexA(f.el.c, .34)); ag.addColorStop(.6, hexA(f.el.c, .10)); ag.addColorStop(1, hexA(f.el.c, 0));
+    ctx.fillStyle = ag; ctx.beginPath(); ctx.arc(gx, gy, rr, 0, 6.2832); ctx.fill();
+  });
+
+  // fighters
+  drawFighter(b.a, dt);
+  drawFighter(b.b, dt);
+
+  // projectiles
+  B.projectiles.forEach(p => drawProjectile(p));
+
+  // particles
+  ctx.globalCompositeOperation = 'lighter';
+  B.particles.forEach(p => drawParticle(p));
+  ctx.globalCompositeOperation = 'source-over';
+
+  // rings
+  B.rings.forEach(r => {
+    const t = r.life / r.dur;
+    ctx.globalAlpha = (1 - t) * .8;
+    ctx.strokeStyle = r.c; ctx.lineWidth = 2.5 * (1 - t) + .5;
+    ctx.beginPath(); ctx.arc(r.x, r.y, r.r + (r.max - r.r) * t, 0, 6.2832); ctx.stroke();
+  });
+  ctx.globalAlpha = 1;
+
+  // damage numbers
+  B.pops.forEach(p => {
+    const t = p.life / p.max;
+    ctx.globalAlpha = t < .75 ? 1 : (1 - t) / .25;
+    ctx.font = '900 ' + (p.big ? 21 : 15) + 'px -apple-system,system-ui,sans-serif';
+    ctx.textAlign = 'center';
+    ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.75)';
+    ctx.strokeText(p.txt, p.x, p.y);
+    ctx.fillStyle = p.c; ctx.fillText(p.txt, p.x, p.y);
+  });
+  ctx.globalAlpha = 1;
+  ctx.restore();
+
+  // flash
+  if (B.flash > 0){
+    ctx.fillStyle = 'rgba(255,255,255,' + (B.flash * .5) + ')';
+    ctx.fillRect(0, 0, W, H);
+  }
+  // vignette
+  const vg = ctx.createRadialGradient(W/2, H*.45, H*.28, W/2, H*.5, H*.85);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.55)');
+  ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+
+  // timer
+  if (!b.resultShown){
+    const left = Math.max(0, Math.ceil(B.limit - B.time));
+    ctx.font = '900 12px -apple-system,system-ui,sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = left <= 10 ? '#ff6b8a' : 'rgba(200,214,245,.65)';
+    ctx.fillText((left) + 's', W/2, 18);
+  }
+}
+
+function drawFighter(f, dt){
+  const s = H * .44;
+  const g = GROUND();
+  f.bob += dt * .0045;
+  const bob = f.state === 'win' ? f.yOff : Math.sin(f.bob) * 3;
+  const cy = g + bob + f.yOff;
+  const dir = f.side === 0 ? 1 : -1;
+
+  // ground shadow
+  ctx.globalAlpha = .5 * (f.alpha != null ? f.alpha : 1);
+  ctx.fillStyle = '#000';
+  ctx.beginPath(); ctx.ellipse(f.x, g + 4, s * .30, s * .07, 0, 0, 6.2832); ctx.fill();
+  ctx.globalAlpha = 1;
+
+  let tilt = f.tilt * Math.PI / 180;
+  let scaleX = 1, scaleY = 1;
+  if (f.state === 'dash'){ scaleX = 1.10; scaleY = .94; }
+  if (f.state === 'cast'){ scaleX = .95; scaleY = 1.05; }
+  if (f.state === 'hurt'){ tilt *= 1.4; scaleY = .92; }
+  if (f.hitFlash > 0){ scaleX *= 1 + f.hitFlash / 900; }
+
+  const im = IMGS[f.def.id];
+  const dashing = (f.state === 'dash' || f.state === 'special');
+  if (dashing && im && im.complete){
+    for (let k = 3; k >= 1; k--){
+      ctx.save();
+      ctx.globalAlpha = (f.alpha != null ? f.alpha : 1) * (0.16 - k * 0.04);
+      ctx.translate(f.x - dir * k * 13, cy - s * .5);
+      ctx.rotate(tilt * .4);
+      ctx.scale(dir, 1);
+      ctx.drawImage(im, -s/2, -s/2, s, s);
+      ctx.restore();
+    }
+  }
+  ctx.save();
+  ctx.globalAlpha = f.alpha != null ? f.alpha : 1;
+  ctx.translate(f.x, cy - s * .5);
+  ctx.rotate(tilt);
+  ctx.scale(dir * scaleX, scaleY);
+  if (im && im.complete && im.naturalWidth){
+    // element glow behind silhouette (cheap: no shadowBlur)
+    ctx.drawImage(im, -s/2, -s/2, s, s);
+  } else {
+    ctx.fillStyle = '#2a3452'; ctx.fillRect(-s/2, -s/2, s, s);
+  }
+  ctx.restore();
+
+  // special charge shimmer
+  if (f.gauge >= 99 && !f.dead){
+    ctx.globalAlpha = .5 + Math.sin(performance.now() / 120) * .3;
+    ctx.strokeStyle = f.el.c; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(f.x, cy - s * .45, s * .42, 0, 6.2832); ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+}
+
+function drawProjectile(p){
+  const dx = (p.tx - (p.sx || p.x)), dy = (p.ty - (p.sy || p.y));
+  const ang = Math.atan2(dy, dx);
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  ctx.globalCompositeOperation = 'lighter';
+  const rr = 9;
+  const gr = ctx.createRadialGradient(0, 0, 1, 0, 0, rr * 2.4);
+  gr.addColorStop(0, p.c2); gr.addColorStop(.4, p.c); gr.addColorStop(1, hexA(p.c, 0));
+  ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, 0, rr * 2.2, 0, 6.2832); ctx.fill();
+  ctx.rotate(ang);
+  if (p.p === 'bolt'){
+    ctx.strokeStyle = p.c2; ctx.lineWidth = 3; ctx.beginPath();
+    ctx.moveTo(-22, 0); ctx.lineTo(-8, -5); ctx.lineTo(2, 4); ctx.lineTo(12, -3); ctx.lineTo(20, 0);
+    ctx.stroke();
+  } else if (p.p === 'shard'){
+    ctx.fillStyle = p.c2; ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(-6, -6); ctx.lineTo(-2, 0); ctx.lineTo(-6, 6); ctx.closePath(); ctx.fill();
+  } else {
+    ctx.fillStyle = p.c2; ctx.beginPath(); ctx.arc(0, 0, 6, 0, 6.2832); ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawParticle(p){
+  const t = p.life / p.max;
+  const a = 1 - t;
+  ctx.globalAlpha = Math.max(0, a);
+  ctx.fillStyle = p.c; ctx.strokeStyle = p.c;
+  switch (p.type){
+    case 'ember':
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.s * (1 - t * .5), 0, 6.2832); ctx.fill(); break;
+    case 'bolt':
+      ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(p.x, p.y);
+      ctx.lineTo(p.x + p.vx * .03, p.y + p.vy * .03); ctx.stroke(); break;
+    case 'shard':
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      ctx.beginPath(); ctx.moveTo(0, -p.s * 2); ctx.lineTo(p.s, 0); ctx.lineTo(0, p.s * 2); ctx.lineTo(-p.s, 0);
+      ctx.closePath(); ctx.fill(); ctx.restore(); break;
+    case 'bubble':
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.s * 1.2, 0, 6.2832); ctx.fill();
+      ctx.globalAlpha = a * .5; ctx.strokeStyle = '#fff'; ctx.lineWidth = .8; ctx.stroke(); break;
+    case 'wisp':
+      ctx.globalAlpha = a * .7; ctx.beginPath(); ctx.arc(p.x, p.y, p.s * 2.2 * (1 - t * .4), 0, 6.2832); ctx.fill(); break;
+    case 'star': {
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      const r1 = p.s * 2.4, r2 = p.s * .6;
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++){
+        const ang = i * Math.PI / 4, r = i % 2 ? r2 : r1;
+        ctx.lineTo(Math.cos(ang) * r, Math.sin(ang) * r);
+      }
+      ctx.closePath(); ctx.fill(); ctx.restore(); break;
+    }
+    case 'hex': {
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++){
+        const ang = i * Math.PI / 3;
+        ctx.lineTo(Math.cos(ang) * p.s * 2, Math.sin(ang) * p.s * 2);
+      }
+      ctx.closePath(); ctx.strokeStyle = p.c; ctx.lineWidth = 1.6; ctx.stroke(); ctx.restore(); break;
+    }
+    case 'halo':
+      ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(p.x, p.y, p.s * 2.6 * (1 - t * .3), 0, 6.2832); ctx.stroke(); break;
+    case 'rock':
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      ctx.fillRect(-p.s, -p.s, p.s * 2, p.s * 2); ctx.restore(); break;
+    default:
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, 6.2832); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+function hexA(hex, a){
+  const n = parseInt(hex.slice(1), 16);
+  return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+}
+
+/* ---- HUD ---- */
+let hudT = 0;
+function updateHUD(){
+  const b = STATE.battle; if (!b) return;
+  const set = (f, prefix) => {
+    const pct = Math.max(0, f.hp / f.maxHp * 100);
+    const fill = $('#' + prefix + '-fill');
+    fill.style.width = pct + '%';
+    $('#' + prefix).classList.toggle('low', pct < 32);
+    $('#' + prefix + '-gauge').style.width = Math.min(100, f.gauge) + '%';
+  };
+  set(b.a, 'hpa'); set(b.b, 'hpb');
+}
+function updateHUDThrottled(){
+  hudT += 1;
+  if (hudT % 3 === 0) updateHUD();
+}
+
+/* ---- result ---- */
+function showResult(){
+  const b = STATE.battle; if (!b || b.resultShown) return;
+  b.resultShown = true;
+  const win = B.winner, lose = B.loser;
+  if (!win) return;
+  const info = b.info || {};
+
+  $('#res-img').src = win.def.img;
+  $('#res-name').textContent = win.def.name + ' 승리!';
+  const hpPct = Math.round(win.hp / win.maxHp * 100);
+  $('#res-sub').textContent = win.def.el + ' · 남은 체력 ' + hpPct + '%';
+  $('#res').classList.add('on');
+  $('#btn-next').disabled = false;
+
+  const done = info.kind === 'tournament' ? STATE.t.rounds[4][0].winner : null;
+  if (info.kind === 'tournament'){
+    const t = STATE.t;
+    const allDone = totalPlayed(t) === 31;
+    if (allDone){
+      $('#btn-next').textContent = '🏆 우승자 보기';
+    } else {
+      const fp = firstPending(t);
+      $('#btn-next').textContent = fp ? '다음 경기 ▶' : '대진표 ▶';
+    }
+  } else {
+    $('#btn-next').textContent = '다른 대결 하기';
+  }
+
+  if (STATE.auto){
+    const t = STATE.t;
+    setTimeout(() => {
+      if (!STATE.auto) return;
+      if (t && totalPlayed(t) === 31){ goChampion(); return; }
+      const fp = t ? firstPending(t) : null;
+      if (fp) startTournamentMatch(fp.r, fp.i);
+      else { STATE.auto = false; renderBracket(); }
+    }, 700);
+  }
+}
+
+function nextFromBattle(){
+  const b = STATE.battle; const info = b && b.info || {};
+  if (info.kind === 'tournament'){
+    const t = STATE.t;
+    if (totalPlayed(t) === 31){ goChampion(); return; }
+    const fp = firstPending(t);
+    if (fp){ startTournamentMatch(fp.r, fp.i); return; }
+    renderBracket(); show('scr-bracket');
+  } else {
+    startDuelPicker();
+  }
+}
+
+function goChampion(){
+  const t = STATE.t;
+  const wid = t.rounds[4][0].winner;
+  if (!wid){ renderBracket(); show('scr-bracket'); return; }
+  const f = BY_ID[wid];
+  $('#ch-img').src = f.img;
+  $('#ch-name').textContent = f.name;
+  $('#ch-skill').innerHTML = '<span class="chip" style="--c:' + ELEMENTS[f.el].c + '">' + f.el + '</span> &nbsp;필살기 <b>' + f.skill + '</b>';
+  const beaten = t.log.filter(l => l.id === wid).map(l => BY_ID[l.beat].name);
+  $('#ch-route').innerHTML = '🏆 <b>32강 우승</b><br>결승 상대: ' + (beaten.length ? beaten[beaten.length - 1] : '-') +
+    '<br>이번 토너먼트에서 꺾은 괴수: ' + (beaten.length ? beaten.join(', ') : '-');
+  $('#btn-ch-dex').onclick = () => openSheet(wid);
+  show('scr-champ');
+  if (STATE.auto){ STATE.auto = false; toast('자동 진행 완료!'); }
+}
+
+/* ---------------- dex ---------------- */
+function renderDex(){
+  const grid = $('#dex-grid');
+  grid.innerHTML = '';
+  const order = STATE.dexMode === 'pick' ? FIGHTERS : FIGHTERS.slice();
+  order.forEach(f => {
+    const card = el('button', 'dc');
+    card.dataset.id = f.id;
+    const e = ELEMENTS[f.el];
+    card.innerHTML =
+      '<div class="im"><img src="' + f.img + '" alt=""></div>' +
+      '<b>' + f.name + '</b>' +
+      '<span class="chip" style="--c:' + e.c + ';margin-top:4px">' + f.el + '</span>' +
+      '<div class="mini"><span>HP ' + f.hp + ' · ATK ' + f.atk + '</span></div>' +
+      '<div class="sel">✓</div>';
+    if (STATE.picks.includes(f.id)) card.classList.add('picked');
+    card.addEventListener('click', () => onDexTap(f.id));
+    grid.appendChild(card);
+  });
+  updateDexUI();
+}
+
+function updateDexUI(){
+  const picking = STATE.dexMode === 'pick';
+  $('#dex-title').textContent = picking ? '1:1 대결' : '괴수 도감';
+  $('#dex-sub').textContent = picking
+    ? (STATE.picks.length < 2 ? '싸울 괴수를 2마리 고르세요' : '준비 완료!')
+    : '32마리 전체';
+  $('#dex-count').textContent = picking ? STATE.picks.length + ' / 2 선택' : '32 / 32';
+  const box = $('#dex-actions');
+  box.innerHTML = '';
+  box.classList.toggle('sticky', picking);
+  if (picking){
+    const names = STATE.picks.map(id => BY_ID[id].name).join('  ⚔  ');
+    if (names) box.appendChild(el('div', 'foot', names));
+    const btn = el('button', 'btn primary', STATE.picks.length === 2 ? '⚔️ 대결 시작!' : '2마리를 고르세요');
+    btn.style.marginTop = '8px';
+    btn.disabled = STATE.picks.length !== 2;
+    btn.addEventListener('click', () => {
+      if (STATE.picks.length !== 2) return;
+      Sfx.init(); Sfx.click();
+      beginBattle(STATE.picks[0], STATE.picks[1], {kind:'exhibition'});
+    });
+    box.appendChild(btn);
+    const rndBtn = el('button', 'btn ghost', '🎲 랜덤 2마리로 즉시 대결');
+    rndBtn.style.marginTop = '8px'; rndBtn.style.minHeight = '44px'; rndBtn.style.fontSize = '13.5px';
+    rndBtn.addEventListener('click', () => {
+      const two = shuffle(FIGHTERS.map(f => f.id)).slice(0, 2);
+      beginBattle(two[0], two[1], {kind:'exhibition'});
+    });
+    box.appendChild(rndBtn);
+  }
+}
+
+function onDexTap(id){
+  if (STATE.dexMode === 'pick'){
+    const i = STATE.picks.indexOf(id);
+    if (i >= 0) STATE.picks.splice(i, 1);
+    else if (STATE.picks.length < 2) STATE.picks.push(id);
+    else { STATE.picks.shift(); STATE.picks.push(id); }
+    Sfx.click();
+    document.querySelectorAll('.dc').forEach(c => c.classList.toggle('picked', STATE.picks.includes(c.dataset.id)));
+    updateDexUI();
+  } else {
+    openSheet(id);
+  }
+}
+
+function startDuelPicker(){
+  STATE.dexMode = 'pick';
+  STATE.picks = [];
+  renderDex();
+  show('scr-dex');
+}
+
+/* ---------------- sheet ---------------- */
+let sheetId = null;
+function openSheet(id){
+  sheetId = id;
+  const f = BY_ID[id], e = ELEMENTS[f.el];
+  $('#sh-img').src = f.img;
+  $('#sh-name').textContent = f.name;
+  const chip = $('#sh-chip');
+  chip.textContent = f.el; chip.style.setProperty('--c', e.c);
+  $('#sh-skill').textContent = f.skill;
+  const stats = [['체력', f.hp, 120], ['공격', f.atk, 120], ['속도', f.spd, 125], ['치명', f.crit, 35]];
+  $('#sh-stats').innerHTML = stats.map(s =>
+    '<div class="statline"><b>' + s[0] + '</b><div class="bar"><i style="width:' + Math.min(100, s[1] / s[2] * 100) + '%"></i></div><em>' + s[1] + '</em></div>'
+  ).join('');
+  $('#sh-duel').onclick = () => {
+    closeSheet();
+    STATE.dexMode = 'pick';
+    STATE.picks = [id];
+    renderDex();
+    show('scr-dex');
+  };
+  $('#sheet-wrap').classList.add('on');
+}
+function closeSheet(){ $('#sheet-wrap').classList.remove('on'); }
+
+/* ---------------- wiring ---------------- */
+function updateSpeedUI(){
+  document.querySelectorAll('.speeds button').forEach(b => b.classList.toggle('on', +b.dataset.sp === STATE.speed));
+  $('#btn-bt-speed').textContent = STATE.speed + 'x';
+  $('#pill-speed').textContent = '배속 ' + STATE.speed + 'x';
+}
+function setSpeed(s){
+  STATE.speed = s; updateSpeedUI(); Sfx.click();
+}
+
+function homeBanner(){
+  const p = $('#parade');
+  p.innerHTML = '';
+  shuffle(FIGHTERS.map(f => f.id)).slice(0, 9).forEach((id, i) => {
+    const im = el('img'); im.src = BY_ID[id].img; im.alt = '';
+    im.style.animationDelay = (i * .18) + 's';
+    p.appendChild(im);
+  });
+}
+
+document.querySelectorAll('[data-go]').forEach(b => {
+  b.addEventListener('click', () => {
+    Sfx.init(); Sfx.click();
+    const go = b.dataset.go;
+    if (go === 'tournament'){
+      newTournament();
+      renderBracket();
+      show('scr-bracket');
+    } else if (go === 'duel'){
+      startDuelPicker();
+    } else if (go === 'dex'){
+      STATE.dexMode = 'browse';
+      STATE.picks = [];
+      renderDex();
+      show('scr-dex');
+    }
+  });
+});
+
+$('#btn-br-home').onclick = () => { Sfx.click(); STATE.auto = false; show('scr-home'); homeBanner(); };
+$('#btn-br-shuffle').onclick = () => shuffleNow();
+$('#btn-br-shuffle2').onclick = () => shuffleNow();
+function shuffleNow(){
+  Sfx.click();
+  newTournament();
+  renderBracket();
+  toast('대진표를 새로 섞었습니다 🎲');
+}
+$('#btn-br-next').onclick = () => {
+  const fp = firstPending(STATE.t);
+  if (fp){ Sfx.click(); startTournamentMatch(fp.r, fp.i); }
+  else toast('모든 경기가 끝났습니다');
+};
+$('#btn-br-auto').onclick = () => {
+  const fp = firstPending(STATE.t);
+  if (!fp){ toast('먼저 대진표를 만들어 주세요'); return; }
+  STATE.auto = true;
+  Sfx.click();
+  startTournamentMatch(fp.r, fp.i);
+};
+
+$('#btn-bt-back').onclick = () => {
+  Sfx.click(); STATE.auto = false;
+  abandonBattle();
+  if (STATE.t){ renderBracket(); show('scr-bracket'); } else { show('scr-home'); homeBanner(); }
+};
+function abandonBattle(){
+  STATE.battle = null; STATE.rafOn = false;
+  B.over = false; B.special = null; B.particles = []; B.projectiles = []; B.pops = [];
+  $('#cutin').classList.remove('on'); $('#res').classList.remove('on'); $('#ko').classList.remove('on');
+  $('#btn-next').disabled = true;
+}
+$('#btn-bt-speed').onclick = () => setSpeed(STATE.speed === 1 ? 2 : STATE.speed === 2 ? 4 : 1);
+document.querySelectorAll('.speeds button').forEach(b => b.addEventListener('click', () => setSpeed(+b.dataset.sp)));
+$('#btn-next').onclick = () => { Sfx.click(); nextFromBattle(); };
+$('#btn-auto2').onclick = () => {
+  Sfx.init();
+  const b = STATE.battle; if (!b) return;
+  if (!STATE.auto){
+    STATE.auto = true;
+    $('#btn-auto2').textContent = '⏸ 자동 진행 중지';
+    if (STATE.speed === 1) setSpeed(2);
+    if (b.resultShown && b.info.kind === 'tournament'){
+      const t = STATE.t;
+      if (totalPlayed(t) === 31){ goChampion(); return; }
+      const fp = firstPending(t);
+      if (fp) startTournamentMatch(fp.r, fp.i);
+    }
+  } else {
+    STATE.auto = false;
+    $('#btn-auto2').textContent = '⏩ 전체 자동 진행';
+    toast('자동 진행을 멈췄습니다');
+  }
+};
+
+$('#btn-dex-back').onclick = () => { Sfx.click(); STATE.dexMode = 'browse'; STATE.picks = []; if (STATE.t){ renderBracket(); show('scr-bracket'); } else show('scr-home'); };
+$('#btn-ch-home').onclick = () => { Sfx.click(); show('scr-home'); homeBanner(); };
+$('#btn-ch-again').onclick = () => { Sfx.click(); newTournament(); renderBracket(); show('scr-bracket'); toast('새 대진표 완성!'); };
+$('#btn-mute').onclick = () => {
+  Sfx.init(); Sfx.muted = !Sfx.muted;
+  $('#btn-mute').textContent = Sfx.muted ? '🔇' : '🔊';
+  if (!Sfx.muted) Sfx.click();
+};
+$('#sh-close').onclick = () => { Sfx.click(); closeSheet(); };
+$('#sheet-wrap').addEventListener('click', e => { if (e.target.id === 'sheet-wrap') closeSheet(); });
+
+$('#pill-speed').addEventListener('click', () => setSpeed(STATE.speed === 1 ? 2 : STATE.speed === 2 ? 4 : 1));
+window.addEventListener('resize', () => { if (STATE.screen === 'battle') resizeCanvas(); });
+window.addEventListener('orientationchange', () => setTimeout(() => { if (STATE.screen === 'battle') resizeCanvas(); }, 260));
+document.addEventListener('visibilitychange', () => { B.lastT = performance.now(); });
+
+/* boot */
+document.addEventListener('visibilitychange', () => { if (document.hidden) STATE.rafOn = false; else if (!STATE.rafOn && STATE.battle){ STATE.rafOn = true; B.lastT = performance.now(); requestAnimationFrame(loop); } });
+
+resizeCanvas();
+homeBanner();
+preload(() => {
+  resizeCanvas();
+});
+</script>
+</body>
+</html>
