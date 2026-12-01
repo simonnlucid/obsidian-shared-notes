@@ -646,6 +646,7 @@ function renderBracket(){
   const fp = firstPending(t);
   const nb = $('#btn-br-next');
   if (fp){ nb.disabled = false; nb.textContent = '▶ ' + ROUND_NAMES[fp.r] + ' ' + (fp.i + 1) + '경기 관전'; }
+  else if (finalM.winner){ nb.disabled = false; nb.textContent = '🏆 우승자 보기'; }
   else { nb.disabled = true; nb.textContent = '🏆 우승자 발표'; }
   $('#btn-br-shuffle2').textContent = lockPlayed > 0 ? '🎲 다시 섞기' : '🎲 다시 섞기';
   if (typeof box.scrollTo === 'function') box.scrollLeft = Math.max(0, cur * 122 - 8);
@@ -1509,8 +1510,16 @@ document.querySelectorAll('[data-go]').forEach(b => {
 $('#btn-br-home').onclick = () => { Sfx.click(); STATE.auto = false; show('scr-home'); homeBanner(); };
 $('#btn-br-shuffle').onclick = () => shuffleNow();
 $('#btn-br-shuffle2').onclick = () => shuffleNow();
+let shuffleArm = 0;
 function shuffleNow(){
   Sfx.click();
+  const played = STATE.t ? totalPlayed(STATE.t) : 0;
+  if (played > 0 && Date.now() > shuffleArm){
+    shuffleArm = Date.now() + 3500;
+    toast('한 번 더 누르면 진행 상황이 초기화됩니다');
+    return;
+  }
+  shuffleArm = 0;
   newTournament();
   renderBracket();
   toast('대진표를 새로 섞었습니다 🎲');
@@ -1518,6 +1527,7 @@ function shuffleNow(){
 $('#btn-br-next').onclick = () => {
   const fp = firstPending(STATE.t);
   if (fp){ Sfx.click(); startTournamentMatch(fp.r, fp.i); }
+  else if (STATE.t && STATE.t.rounds[4][0].winner){ Sfx.click(); goChampion(); }
   else toast('모든 경기가 끝났습니다');
 };
 $('#btn-br-auto').onclick = () => {
