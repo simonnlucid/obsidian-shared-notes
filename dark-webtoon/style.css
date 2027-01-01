@@ -199,7 +199,7 @@ header#top .hbtn[disabled]{opacity:.28}
   text-shadow:0 2px 6px rgba(0,0,0,.9)}
 .cap::first-letter{color:var(--gold-hi)}
 
-.sfx-ov{position:absolute;right:8px;top:54px;z-index:9;font-size:clamp(28px,9vw,50px);font-weight:900;font-style:italic;letter-spacing:-.04em;color:#fff;
+.sfx-ov{position:absolute;right:16px;top:54px;z-index:9;max-width:84%;font-size:clamp(26px,8.6vw,48px);font-weight:900;font-style:italic;letter-spacing:-.04em;color:#fff;
   -webkit-text-stroke:1.6px rgba(0,0,0,.78);text-shadow:0 0 22px var(--acc),3px 4px 0 rgba(0,0,0,.65);transform:rotate(-5deg);pointer-events:none}
 
 /* sprite stage (shared by ch / tk / diag / vs) */
@@ -707,7 +707,7 @@ header#top .hbtn[disabled]{opacity:.28}
 @keyframes skStep3{0%,57%{background:rgba(8,6,14,.72);color:rgba(255,255,255,.55);border-color:rgba(255,255,255,.22);box-shadow:none;transform:none} 59%,94%{background:rgb(var(--sk-rgb));color:#150a1e;border-color:#fff;box-shadow:0 0 18px rgba(var(--sk-rgb),.9);transform:scale(1.06)} 96%,100%{background:rgba(8,6,14,.72);color:rgba(255,255,255,.55);border-color:rgba(255,255,255,.22);box-shadow:none;transform:none}}
 .p.sk .sktap{position:absolute;right:10px;bottom:64px;z-index:12;font-size:10px;font-weight:800;letter-spacing:.04em;color:#fff;opacity:.72;
   padding:4px 9px;border-radius:999px;background:rgba(8,6,14,.6);border:1px solid rgba(255,255,255,.25);pointer-events:none}
-.p.sk .sksfx{top:31%;bottom:auto;right:8px;font-size:clamp(30px,10vw,52px);opacity:0}
+.p.sk .sksfx{top:31%;bottom:54px;right:16px;font-size:clamp(28px,9vw,48px);opacity:0;white-space:nowrap}
 .p.sk.go .sksfx.s1{animation:skSfx1 10.5s linear infinite}
 .p.sk.go .sksfx.s2{animation:skSfx2 10.5s linear infinite}
 .p.sk.go .sksfx.s3{animation:skSfx3 10.5s linear infinite}
