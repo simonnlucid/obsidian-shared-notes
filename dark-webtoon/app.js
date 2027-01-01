@@ -1,9 +1,14 @@
-/* 흑화 레전더리 — 세로 스크롤 웹툰 reader */
+/* 흑화 레전더리 — 세로 스크롤 웹툰 reader (v2: 동그란 말풍선 · 그림 중심 · 카메라 구도) */
 (function(){
   const DW = window.DW || [];
-  const byId = {}; DW.forEach(c => byId[c.id] = c);
+  const byId = {};
+  DW.forEach(c => byId[c.id] = c);
   const MOODS = ['crack', 'h45', 'h70', 'dark', 'final'];
   const STAGES = ['균열의 전조', '흑화 침식', '반쯤 물든 자', '완전 흑화', '흑화 정착'];
+  const FACE = {
+    moonlight:[47,44], windarcher:[33,53], seafairy:[47,33], firespirit:[50,37],
+    frostqueen:[48,37], stormbringer:[50,43], millennialtree:[50,37]
+  };
   const view = document.getElementById('view');
   const topTitle = document.getElementById('topTitle');
   const btnLib = document.getElementById('btnLib');
@@ -23,7 +28,6 @@
   function readCount(ch){ let n = 0; ch.eps.forEach(e => { if(isRead(ch.id, e.no)) n++; }); return n; }
   function firstUnread(){ for(const ch of DW){ for(const e of ch.eps){ if(!isRead(ch.id, e.no)) return [ch.id, e.no]; } } return null; }
 
-  // linear reading order across all 35 episodes
   const flat = [];
   DW.forEach(ch => ch.eps.forEach(e => flat.push([ch.id, e.no])));
   function neighbors(id, no){
@@ -34,23 +38,91 @@
   const kvUrl = k => `img/kv/${k}.webp`;
   const CRACK_SVG = `<div class="crack2"><svg viewBox="0 0 200 200" preserveAspectRatio="none"><path d="M100 12 L94 48 L106 76 L96 110 L108 142 L100 188" stroke="rgba(255,225,240,.9)" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M96 110 L70 128 M106 76 L132 62 M94 48 L70 40" stroke="rgba(255,150,190,.75)" stroke-width="1.1" fill="none" stroke-linecap="round"/></svg></div>`;
 
-  function spr(ch, mood){
+  function spr(ch, mood, motion){
     const dark = mood === 'h45' || mood === 'h70';
-    return `<div class="sprbox m-${mood}"><span class="aura"></span>` +
+    const f = FACE[ch.id] || [50,42];
+    return `<div class="sprbox m-${mood}" style="--fx:${f[0]}%;--fy:${f[1]}%"><span class="aura"></span>` +
+      (motion ? `<img class="ghost" src="${ch.img}" alt="" loading="lazy" draggable="false">` : '') +
       `<img src="${ch.img}" alt="${esc(ch.name)}" loading="lazy" draggable="false">` +
       (dark ? `<img class="darkimg" src="${ch.img}" alt="" loading="lazy" draggable="false">` : '') +
       (mood === 'crack' ? CRACK_SVG : '') + (dark ? CRACK_SVG : '') + `</div>`;
   }
 
-  function bub(b, i, forceSide){
-    const k = b[0], who = b[1], txt = b[2];
-    const kk = ({ n:'narr', s:'say', x:'shout', t:'think', m:'mono' })[k] || 'say';
-    let cls = 'bub ' + kk;
-    if (forceSide === 'r' || (kk === 'say' && forceSide !== 'l' && i % 2 === 1)) cls += ' r';
-    const whoH = (kk !== 'narr' && who) ? `<span class="who">${esc(who)}</span>` : '';
-    return `<div class="${cls}">${whoH}${esc(txt)}</div>`;
+  /* ── depth / motion helpers ── */
+  function particles(seed, mood){
+    let s = (seed * 9301 + 49297) % 233280;
+    const rnd = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
+    let html = '<div class="fx">';
+    for(let i = 0; i < 3; i++){
+      const sz = 16 + Math.round(rnd() * 26);
+      html += `<i class="big" style="left:${(rnd()*92).toFixed(1)}%;top:${(38+rnd()*68).toFixed(1)}%;width:${sz}px;height:${sz}px;--dx:${Math.round((rnd()-.5)*90)}px;--dy:${-300-Math.round(rnd()*180)}px;animation-duration:${(2.2+rnd()*2.2).toFixed(2)}s;animation-delay:${(rnd()*3).toFixed(2)}s"></i>`;
+    }
+    for(let i = 0; i < 6; i++){
+      const sz = 4 + Math.round(rnd() * 7);
+      const kind = (mood === 'final' || mood === 'orig') ? ' petal' : '';
+      html += `<i class="${kind}" style="left:${(rnd()*96).toFixed(1)}%;top:${(30+rnd()*72).toFixed(1)}%;width:${sz}px;height:${sz}px;--dx:${Math.round((rnd()-.5)*40)}px;--dy:${-220-Math.round(rnd()*120)}px;animation-duration:${(4.5+rnd()*3.5).toFixed(2)}s;animation-delay:${(rnd()*4).toFixed(2)}s"></i>`;
+    }
+    return html + '</div>';
   }
-  const bubs = (arr, side) => (arr || []).map((b, i) => bub(b, i, side)).join('');
+  const DEPTH = '<div class="dp dp-far"></div><div class="dp dp-near"></div>';
+  function speedLayer(shot, kind){
+    let h = '';
+    if (shot === 'low') h += '<div class="speed"></div><div class="dash"></div>';
+    else if (kind === 'vs') h += '<div class="speed s2"></div><div class="dash" style="top:58%"></div>';
+    else if (kind === 'art') h += '<div class="speed s2" style="opacity:.32"></div>';
+    return h;
+  }
+
+  /* ── round webtoon speech bubbles ── */
+  function burstPts(){
+    const pts = [], n = 14;
+    for(let i = 0; i < n*2; i++){
+      const a = Math.PI*2*i/(n*2) - Math.PI/2;
+      const outer = i % 2 === 0;
+      const jit = 1 + (((i*37) % 11) - 5) / 42;
+      const rx = outer ? 96*jit : 82, ry = outer ? 47*jit : 39;
+      pts.push((100 + Math.cos(a)*rx).toFixed(1) + ',' + (50 + Math.sin(a)*ry).toFixed(1));
+    }
+    return pts.join(' ');
+  }
+  const BURST = burstPts();
+
+  function bubbleHTML(b, i, ctx){
+    const k = b[0], who = b[1] || '', txt = b[2] || '';
+    if (k === 'n') return '';
+    const kk = ({ s:'say', x:'shout', t:'think', m:'mono' })[k] || 'say';
+    const isProto = who && ctx.proto && (who === ctx.proto || who.indexOf(ctx.proto) === 0);
+    let side = ctx.pside || 'l';
+    if (!isProto) side = side === 'l' ? 'r' : 'l';
+    if (!who) side = (i % 2) ? 'r' : 'l';
+    const L = txt.length;
+    let sz = L <= 12 ? ' sm' : (L >= 52 ? ' xl' : (L >= 32 ? ' lg' : ''));
+    if (ctx.dense && !sz) sz = ' lg';
+    const whoH = (who && !isProto) ? `<span class="who">${esc(who)}</span>` : '';
+    if (kk === 'shout') {
+      return `<div class="bub shout ${side}${sz}"><svg class="burst" viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="${BURST}"/></svg><span class="tx">${whoH}${esc(txt)}</span></div>`;
+    }
+    if (kk === 'think') {
+      return `<div class="bub think ${side}${sz}">${whoH}${esc(txt)}<span class="trail"><i></i><i></i><i></i></span></div>`;
+    }
+    if (kk === 'mono') {
+      return `<div class="bub mono ${side}${sz}">${whoH}${esc(txt)}</div>`;
+    }
+    return `<div class="bub say ${side}${sz}">${whoH}${esc(txt)}</div>`;
+  }
+  function bubbleLayer(ch, p, pside, bal){
+    const real = (p.b || []).filter(b => b[0] !== 'n');
+    if (!real.length) return '';
+    const ctx = { proto: String(ch.name || '').replace(/\s*쿠키\s*$/, ''), pside: pside || 'l', dense: real.length >= 4 };
+    const html = real.map((b, i) => bubbleHTML(b, i, ctx)).join('');
+    return `<div class="bwrap bal-${bal || 'top'}${ctx.dense ? ' dense' : ''}${real.length === 1 ? ' single' : ''}">${html}</div>`;
+  }
+  function capHTML(txt){ return txt ? `<div class="cap">${esc(txt)}</div>` : ''; }
+  function panelCap(p){
+    const nars = (p.b || []).filter(b => b[0] === 'n').map(b => b[2]);
+    return p.cap || nars.join(' / ') || null;
+  }
+
   const seedRib = p => p.seed ? `<span class="seedrib">복선 조각</span>` : '';
   const BADGE = { orig:['orig','✨ 원래 모습 · 회상'], crack:['orig','🌘 균열 10%'], h45:['','🌗 침식 45%'], h70:['','🌘 침식 70%'], dark:['dark','🔥 완전 흑화 100%'], final:['final','❄ 흑화 정착 100%'] };
   const moodBadge = m => { const b = BADGE[m] || BADGE.crack; return `<span class="moodbadge ${b[0]}">${b[1]}</span>`; };
@@ -58,38 +130,57 @@
 
   function panelHTML(ch, ep, p, idx){
     const no = ep.no, st = 's' + no, dm = MOODS[no-1];
-    const bgOf = k => kvUrl(k === 'own' ? ch.kv : k);
+    const bgOf = k => kvUrl(!k || k === 'own' ? ch.kv : k);
+    const mood = p.mood || dm;
+    const cap = panelCap(p);
+    const hascap = cap ? ' hascap' : '';
     switch(p.t){
       case 'cover': {
+        const covMood = dm;
         return `<section class="p cover ${st}"><div class="pbg" style="background-image:url('${bgOf(ep.kv)}')"></div>` +
-          `<div class="shade"></div><div class="cov-sp" style="position:absolute;right:-8%;bottom:16%;width:72%;max-width:340px;z-index:2">${spr(ch, dm)}</div>` +
+          `<div class="shade"></div><div class="cov-sp"><div class="sprbox m-${covMood}"><img src="${ch.img}" alt="${esc(ch.name)}" draggable="false"></div></div>` +
           `<div class="cov-tx"><span class="ep-tag">제${no}화 · ${esc(ep.tag)}</span><h1>${esc(ep.title)}</h1>` +
           `<p class="csub">${esc(ep.sub)}</p>` +
           `<div class="inc-pill">변화 단계 <b>${STAGES[no-1]}</b><span class="mini"><i style="width:${ep.inc[0]}%"></i></span>침식도 <b>${ep.inc[0]}%</b></div></div></section>`;
       }
       case 'kv': {
-        const bright = p.bright ? 'bright' : '';
-        return `<section class="p kv ${st} ${bright} pos-${p.pos||'c'}" style="--z:${p.zoom||1.04}">` +
-          `<div class="pbg" style="background-image:url('${bgOf(p.bg)}')"></div><div class="shade"></div>` +
-          (p.cap ? `<div class="nar">${bub(['n','',p.cap], 0, 'l')}</div>` : '') + sfxOv(p) + seedRib(p) + `</section>`;
+        return `<section class="p kv far ${st} ${p.bright ? 'bright' : ''} pos-${p.pos||'c'}${hascap}" style="--z:${p.zoom||1.04}">` +
+          `<div class="pbg" style="background-image:url('${bgOf(p.bg)}')"></div>` + DEPTH + `<div class="shade"></div>` + particles(idx * 31 + no * 7, dm) +
+          capHTML(cap) + sfxOv(p) + seedRib(p) + `</section>`;
       }
       case 'ch': {
-        const dmood = p.mood || dm;
-        const dl = (dmood === 'dark' || dmood === 'h70' || dmood === 'h45') ? ' darklines' : '';
-        return `<section class="p ch ${st} pose-${p.pose||'c'}${dl}">` +
-          `<div class="fxbg"></div><div class="lines"></div>` + moodBadge(dmood) +
-          `<div class="spr">${spr(ch, p.mood || dm)}</div>` +
-          `<div class="bwrap">${bubs(p.b, 'l')}</div>` + sfxOv(p) + seedRib(p) + `</section>`;
+        const shot = p.shot || 'full', pose = p.pose || 'c';
+        const dl = (mood === 'dark' || mood === 'h70' || mood === 'h45') ? ' darklines' : '';
+        const bg = bgOf(mood === 'orig' ? ch.mem : ch.kv);
+        const motion = shot === 'low';
+        return `<section class="p ch ${st} mood-${mood} pose-${pose} shot-${shot}${p.flip ? ' mir' : ''}${dl}${hascap}">` +
+          `<div class="pbg" style="background-image:url('${bg}')"></div>` + DEPTH + `<div class="shade"></div><div class="lines"></div>` +
+          moodBadge(mood) + `<div class="spr">${spr(ch, mood, motion)}</div>` + speedLayer(shot) + particles(idx * 31 + no * 7, mood) +
+          bubbleLayer(ch, p, pose === 'r' ? 'r' : 'l', p.bal) + capHTML(cap) + sfxOv(p) + seedRib(p) + `</section>`;
       }
       case 'diag': {
-        return `<section class="p diag ${st} ${p.flip?'flip':''} ${p.bright?'bright':''}">` + moodBadge(p.mood || dm) +
-          `<div class="dgkv" style="background-image:url('${bgOf(p.bg)}');background-position:center ${p.pos==='top'?'20%':p.pos==='bot'?'80%':'50%'}"></div>` +
-          `<div class="dgline"></div><div class="spr">${spr(ch, p.mood || dm)}</div><div class="shade"></div>` +
-          `<div class="bwrap">${bubs(p.b, 'l')}</div>` + sfxOv(p) + seedRib(p) + `</section>`;
+        const pose = p.pose || (p.flip ? 'l' : 'r');
+        const bg = bgOf(p.bg);
+        const shot = p.shot || 'full';
+        return `<section class="p diag ${st} mood-${mood} pose-${pose} shot-${shot} ${p.flip ? 'flip' : ''} ${p.bright ? 'bright' : ''}${hascap}">` + moodBadge(mood) +
+          `<div class="dgkv" style="background-image:url('${bg}');background-position:center ${p.pos === 'bot' ? '78%' : p.pos === 'top' ? '20%' : '50%'}"></div>` +
+          `<div class="dgline"></div>` + DEPTH + `<div class="spr">${spr(ch, mood, shot === 'low')}</div><div class="shade"></div>` + speedLayer(shot) + particles(idx * 31 + no * 7, mood) +
+          bubbleLayer(ch, p, pose, p.bal) + capHTML(cap) + sfxOv(p) + seedRib(p) + `</section>`;
       }
       case 'tk': {
-        const bg = p.bg ? `<div class="tbg" style="background-image:url('${bgOf(p.bg)}')"></div>` : '';
-        return `<section class="p tk ${st} ${p.tone==='bright'?'bright':''}">${bg}${bubs(p.b, 'l')}${sfxOv(p)}${seedRib(p)}</section>`;
+        const bg = p.bg ? bgOf(p.bg) : bgOf(p.tone === 'bright' ? ch.mem : ch.kv);
+        const tmood = p.mood || (p.tone === 'bright' ? 'orig' : dm);
+        const shot = p.shot || 'full', pose = p.pose || 'l';
+        return `<section class="p tk ${st} mood-${tmood} tone-${p.tone || 'dark'} pose-${pose} shot-${shot}${p.flip ? ' mir' : ''}${hascap}">` +
+          `<div class="pbg" style="background-image:url('${bg}')"></div><div class="shade"></div><div class="tint"></div>` + DEPTH +
+          moodBadge(tmood) + `<div class="spr">${spr(ch, tmood, shot === 'low')}</div>` + speedLayer(shot) + particles(idx * 31 + no * 7, tmood) +
+          bubbleLayer(ch, p, pose === 'r' ? 'r' : 'l', p.bal) + capHTML(cap) + sfxOv(p) + seedRib(p) + `</section>`;
+      }
+      case 'art': {
+        const pose = p.flip ? 'r' : 'l';
+        return `<section class="p art ${st} mood-${mood}${p.flip ? ' mir' : ''}${hascap}">` + moodBadge(mood) +
+          `<div class="artbg" style="background-image:url('img/pose/${p.img}.webp')"></div><div class="shade"></div>` + DEPTH + speedLayer('full', 'art') + particles(idx * 31 + no * 7, mood) +
+          bubbleLayer(ch, p, 'l', p.bal || 'bot') + capHTML(cap) + sfxOv(p) + seedRib(p) + `</section>`;
       }
       case 'sx': {
         return `<section class="p sx ${st}">` +
@@ -97,10 +188,13 @@
           `<div class="big">${esc(p.text)}</div>` + (p.sub ? `<div class="ssub">${esc(p.sub)}</div>` : '') + seedRib(p) + `</section>`;
       }
       case 'vs': {
-        return `<section class="p vs ${st} ${p.flip?'flip':''}">` + moodBadge(p.mood || dm) +
-          `<div class="vkv" style="background-image:url('${bgOf(p.bg)}')"></div><div class="vline"></div>` +
-          `<div class="spr">${spr(ch, p.mood || dm)}</div><div class="shade"></div>` +
-          `<div class="bwrap">${bubs(p.b, 'l')}</div>` + sfxOv(p) + seedRib(p) + `</section>`;
+        const pose = p.pose || (p.flip ? 'l' : 'r');
+        const bg = bgOf(p.bg);
+        const shot = p.shot || 'full';
+        return `<section class="p vs ${st} mood-${mood} pose-${pose} shot-${shot} ${p.flip ? 'flip' : ''}${hascap}">` + moodBadge(mood) +
+          `<div class="vkv" style="background-image:url('${bg}')"></div><div class="vline"></div>` + DEPTH +
+          `<div class="spr">${spr(ch, mood, true)}</div><div class="shade"></div>` + speedLayer(shot, 'vs') + particles(idx * 31 + no * 7, mood) +
+          bubbleLayer(ch, p, pose, p.bal) + capHTML(cap) + sfxOv(p) + seedRib(p) + `</section>`;
       }
       case 'end': {
         const lines = (p.lines || []).map(l => `<div class="el">${esc(l)}</div>`).join('');
@@ -188,12 +282,10 @@
     const nb = neighbors(id, no);
     markRead(id, no);
 
-    const panels = [`<section class="p cover s${no}"><div class="pbg" style="background-image:url('img/kv/${ep.kv}.webp')"></div><div class="shade"></div>` +
-      `<div class="cov-sp">${spr(ch, MOODS[no-1])}</div><div class="cov-tx"><span class="ep-tag">제${no}화 · ${esc(ep.tag)}</span><h1>${esc(ep.title)}</h1>` +
-      `<p class="csub">${esc(ep.sub)}</p><div class="inc-pill">변화 단계 <b>${STAGES[no-1]}</b><span class="mini"><i style="width:${ep.inc[0]}%"></i></span>침식도 <b>${ep.inc[0]}%</b></div></div></section>`]
-      .concat(ep.panels.map((p, i) => panelHTML(ch, ep, p, i)));
-    // cover needs absolute-positioned sprite wrapper styling matching CSS
-    panels[0] = panels[0].replace('<div class="cov-sp">', '<div class="cov-sp" style="position:absolute;right:-8%;bottom:16%;width:72%;max-width:340px;z-index:2">');
+    const cover = `<section class="p cover s${no}"><div class="pbg" style="background-image:url('img/kv/${ep.kv}.webp')"></div><div class="shade"></div>` +
+      `<div class="cov-sp"><div class="sprbox m-${MOODS[no-1]}"><img src="${ch.img}" alt="${esc(ch.name)}" draggable="false"></div></div><div class="cov-tx"><span class="ep-tag">제${no}화 · ${esc(ep.tag)}</span><h1>${esc(ep.title)}</h1>` +
+      `<p class="csub">${esc(ep.sub)}</p><div class="inc-pill">변화 단계 <b>${STAGES[no-1]}</b><span class="mini"><i style="width:${ep.inc[0]}%"></i></span>침식도 <b>${ep.inc[0]}%</b></div></div></section>`;
+    const panels = [cover].concat(ep.panels.map((p, i) => panelHTML(ch, ep, p, i)));
 
     const footBits = [];
     if (ep.seed) footBits.push(`<div class="fcard seed"><div class="fk">◆ 복선 조각 · 이 화에서 심은 것</div><h4>${ep.seed[0]} ${esc(ep.seed[1])}</h4><p>${esc(ep.seed[2])}</p></div>`);
@@ -227,9 +319,8 @@
     const ps = Array.from(strip.querySelectorAll('.p'));
     io = new IntersectionObserver(entries => {
       entries.forEach(en => { if (en.isIntersecting){ en.target.classList.add('on'); io.unobserve(en.target); } });
-    }, { rootMargin: '0px 0px -6% 0px', threshold: 0.04 });
+    }, { rootMargin: '0px 0px -4% 0px', threshold: 0.03 });
     ps.forEach(p => io.observe(p));
-    // ensure first panel visible right away
     setTimeout(() => { ps.slice(0, 2).forEach(p => p.classList.add('on')); }, 60);
 
     const gFill = document.getElementById('gFill');
@@ -242,6 +333,14 @@
       const v = from + (to - from) * p;
       gFill.style.width = v.toFixed(1) + '%';
       gVal.textContent = `침식도 ${Math.round(v)}%`;
+      // scroll parallax: set --py (-1..1) on panels near viewport
+      const vh = window.innerHeight;
+      ps.forEach(el => {
+        const r = el.getBoundingClientRect();
+        if (r.bottom < -120 || r.top > vh + 120) return;
+        const py = Math.max(-1.2, Math.min(1.2, (r.top + r.height / 2 - vh / 2) / vh));
+        el.style.setProperty('--py', py.toFixed(3));
+      });
     };
     if (onScroll) window.removeEventListener('scroll', onScroll);
     onScroll = upd;
