@@ -163,7 +163,7 @@ header#top .hbtn[disabled]{opacity:.28}
 .p.shot-low{transform:translateY(46px) scale(1.09)}
 .p.art{transform:scale(1.13)}
 .p.vs{transform:scale(1.06) rotate(-.8deg)}
-.p.on{opacity:1;transform:none}
+.p.on{opacity:1;transform:none !important}
 .p .pbg{position:absolute;inset:-3%;background-size:cover;background-position:center;transform:scale(var(--z,1.03))}
 .p.on .pbg{animation:pan 14s ease-out forwards}
 @keyframes pan{from{transform:scale(var(--z,1.03)) translate3d(0,0,0)}to{transform:scale(calc(var(--z,1.03) + .05)) translate3d(0,-1.2%,0)}}
